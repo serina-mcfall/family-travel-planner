@@ -1,0 +1,136 @@
+import { describe, it, expect } from 'vitest'
+import { validateProfiles, validateTripRequest } from './validate'
+
+const knownIds = ['p_a', 'p_b']
+
+// A valid request. Each test changes one thing.
+function trip(changes: Record<string, unknown> = {}): Record<string, unknown> {
+  return {
+    destination: 'Rotorua',
+    startDate: '2027-01-04',
+    endDate: '2027-01-08',
+    travellerIds: ['p_a', 'p_b'],
+    budgetLevel: 'mid',
+    notes: "we'll have a car",
+    ...changes,
+  }
+}
+
+// Returns the error keys, or [] when the request is valid.
+function errorKeys(input: unknown): string[] {
+  const result = validateTripRequest(input, knownIds)
+  return result.ok ? [] : Object.keys(result.errors)
+}
+
+describe('validateTripRequest', () => {
+  it('accepts a valid request and returns it', () => {
+    const result = validateTripRequest(trip(), knownIds)
+    expect(result).toEqual({ ok: true, value: trip() })
+  })
+
+  it('accepts a request without notes', () => {
+    const { notes, ...withoutNotes } = trip()
+    expect(errorKeys(withoutNotes)).toEqual([])
+  })
+
+  it('rejects a blank destination', () => {
+    expect(errorKeys(trip({ destination: '   ' }))).toEqual(['destination'])
+  })
+
+  it('rejects a start date in the wrong format', () => {
+    expect(errorKeys(trip({ startDate: '04/01/2027' }))).toEqual(['startDate'])
+  })
+
+  it('rejects a start date that does not exist', () => {
+    expect(errorKeys(trip({ startDate: '2027-02-30' }))).toEqual(['startDate'])
+  })
+
+  it('rejects an end date before the start date', () => {
+    const input = trip({ startDate: '2027-01-08', endDate: '2027-01-04' })
+    expect(errorKeys(input)).toEqual(['endDate'])
+  })
+
+  it('accepts a same-day trip', () => {
+    const input = trip({ startDate: '2027-01-04', endDate: '2027-01-04' })
+    expect(errorKeys(input)).toEqual([])
+  })
+
+  it('accepts a trip of exactly 14 days', () => {
+    const input = trip({ startDate: '2027-01-01', endDate: '2027-01-14' })
+    expect(errorKeys(input)).toEqual([])
+  })
+
+  it('rejects a trip of 15 days', () => {
+    const input = trip({ startDate: '2027-01-01', endDate: '2027-01-15' })
+    expect(errorKeys(input)).toEqual(['endDate'])
+  })
+
+  it('rejects a request with no travellers', () => {
+    expect(errorKeys(trip({ travellerIds: [] }))).toEqual(['travellerIds'])
+  })
+
+  it('rejects a traveller who does not exist', () => {
+    const input = trip({ travellerIds: ['p_a', 'p_zzz'] })
+    expect(errorKeys(input)).toEqual(['travellerIds'])
+  })
+
+  it('rejects an unknown budget level', () => {
+    expect(errorKeys(trip({ budgetLevel: 'luxury' }))).toEqual(['budgetLevel'])
+  })
+
+  it('rejects notes that are not text', () => {
+    expect(errorKeys(trip({ notes: 42 }))).toEqual(['notes'])
+  })
+
+  it('reports every problem at once', () => {
+    const input = trip({ destination: '', budgetLevel: 'luxury' })
+    expect(errorKeys(input).sort()).toEqual(['budgetLevel', 'destination'])
+  })
+
+  it('rejects input that is not an object', () => {
+    expect(validateTripRequest(null, knownIds).ok).toBe(false)
+    expect(validateTripRequest([], knownIds).ok).toBe(false)
+  })
+})
+
+describe('validateProfiles', () => {
+  const jo = { id: 'p_a', name: 'Grandma Jo', birthYear: 1952, dietary: 'gluten-free' }
+  const mia = { id: 'p_b', name: 'Mia', birthYear: 2014 }
+
+  function profileErrors(input: unknown): string[] {
+    const result = validateProfiles(input)
+    return result.ok ? [] : Object.keys(result.errors)
+  }
+
+  it('accepts a valid list and returns it', () => {
+    expect(validateProfiles([jo, mia])).toEqual({ ok: true, value: [jo, mia] })
+  })
+
+  it('accepts an empty list, so everyone can be deleted', () => {
+    expect(validateProfiles([])).toEqual({ ok: true, value: [] })
+  })
+
+  it('rejects something that is not a list', () => {
+    expect(profileErrors({})).toEqual(['profiles'])
+  })
+
+  it('rejects a blank name', () => {
+    expect(profileErrors([{ ...mia, name: '  ' }])).toEqual(['profiles'])
+  })
+
+  it('rejects a birth year written as text', () => {
+    expect(profileErrors([{ ...mia, birthYear: '2014' }])).toEqual(['profiles'])
+  })
+
+  it('rejects a birth year in the future', () => {
+    expect(profileErrors([{ ...mia, birthYear: 3000 }])).toEqual(['profiles'])
+  })
+
+  it('rejects an optional field that is not text', () => {
+    expect(profileErrors([{ ...mia, access: 5 }])).toEqual(['profiles'])
+  })
+
+  it('rejects two profiles with the same id', () => {
+    expect(profileErrors([jo, { ...mia, id: 'p_a' }])).toEqual(['profiles'])
+  })
+})
