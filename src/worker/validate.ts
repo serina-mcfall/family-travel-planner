@@ -5,7 +5,7 @@ const DAY_MS = 24 * 60 * 60 * 1000
 const BUDGET_LEVELS: BudgetLevel[] = ['budget', 'mid', 'splurge']
 
 // True for a plain object like { a: 1 }, false for null, arrays, strings...
-function isRecord(value: unknown): value is Record<string, unknown> {
+export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
