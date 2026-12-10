@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+
+# Cloudflare / Wrangler local state and secrets
+.wrangler/
+.dev.vars
+.dev.vars.*
+.env
+.env.*
+
+# Build output
+dist/
+
+# Claude / Superpowers session state
+.claude/
+.superpowers/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
