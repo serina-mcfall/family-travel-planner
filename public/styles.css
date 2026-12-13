@@ -132,3 +132,182 @@ main:focus-visible {
     scroll-behavior: auto !important;
   }
 }
+
+/* ---- Cards, hints and messages ---- */
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: var(--space);
+}
+
+.hint,
+.optional,
+.person-year {
+  color: var(--ink-soft);
+}
+
+.optional {
+  font-weight: 400;
+}
+
+.message {
+  padding: 0.75rem var(--space);
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+}
+
+/* Errors get a "!" mark and a left bar as well as colour. */
+.message.error,
+.field-error {
+  color: var(--error);
+}
+
+.message.error {
+  background: #fbeceb;
+  border-left: 4px solid var(--error);
+}
+
+.field-error {
+  margin: 0.35rem 0 0;
+  font-weight: 600;
+}
+
+.message.error::before,
+.field-error::before {
+  content: '! ' / ''; /* decorative: screen readers skip it */
+  font-weight: 700;
+}
+
+/* ---- Family list ---- */
+.people {
+  display: grid;
+  gap: 0.75rem;
+  margin: var(--space) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.person-name {
+  margin: 0 0 0.25rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.person-year {
+  font-weight: 400;
+}
+
+.person dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.15rem 0.75rem;
+  margin: 0.5rem 0;
+}
+
+.person dt {
+  color: var(--ink-soft);
+}
+
+.person dd {
+  margin: 0;
+}
+
+/* ---- Forms ---- */
+form.card {
+  margin-top: calc(var(--space) * 1.5);
+}
+
+form h3 {
+  margin-top: 0;
+}
+
+.field {
+  margin-bottom: var(--space);
+}
+
+label {
+  display: block;
+  margin-bottom: 0.3rem;
+  font-weight: 600;
+}
+
+input {
+  width: 100%;
+  max-width: 28rem;
+  padding: 0.55rem 0.7rem;
+  font: inherit;
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid #8a8378; /* 3.7:1 on white; boundaries need 3:1 */
+  border-radius: 6px;
+}
+
+input[aria-invalid='true'] {
+  border: 2px solid var(--error);
+}
+
+/* ---- Buttons ---- */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+button {
+  padding: 0.5rem 1rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--card);
+  border: 2px solid var(--accent);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--accent-soft);
+}
+
+button.primary {
+  color: #fff;
+  background: var(--accent);
+}
+
+button.primary:hover {
+  background: #154548;
+}
+
+button.danger {
+  color: #fff;
+  background: var(--error);
+  border-color: var(--error);
+}
+
+button.danger-quiet {
+  color: var(--error);
+  border-color: var(--error);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+/* ---- Delete dialog ---- */
+dialog {
+  max-width: 26rem;
+  padding: calc(var(--space) * 1.5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--ink);
+}
+
+dialog p {
+  margin-top: 0;
+  font-size: 1.1rem;
+}
+
+dialog::backdrop {
+  background: rgb(31 42 46 / 0.55);
+}

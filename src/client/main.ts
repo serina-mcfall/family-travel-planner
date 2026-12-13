@@ -1,3 +1,5 @@
+import { initFamily } from './family'
+
 // The two screens, keyed by their URL hash.
 const SCREENS = ['plan', 'family'] as const
 type ScreenName = (typeof SCREENS)[number]
@@ -40,3 +42,5 @@ window.addEventListener('hashchange', () => {
   }
 })
 showScreen(false)
+
+void initFamily()

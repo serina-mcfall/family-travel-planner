@@ -27,7 +27,65 @@
 
       <section id="family" aria-labelledby="family-heading" hidden>
         <h2 id="family-heading" tabindex="-1">Family</h2>
-        <p>Family profiles will go here.</p>
+        <p class="hint">
+          Add everyone who might travel. Plans use these details every time.
+        </p>
+
+        <p id="family-message" class="message" hidden></p>
+        <ul id="family-list" class="people"></ul>
+        <p id="family-empty" class="hint" hidden>No one added yet.</p>
+
+        <form id="profile-form" class="card" novalidate>
+          <h3 id="profile-form-heading">Add a person</h3>
+
+          <div class="field">
+            <label for="profile-name">Name</label>
+            <input id="profile-name" name="name" autocomplete="off" required />
+            <p id="profile-name-error" class="field-error" hidden></p>
+          </div>
+
+          <div class="field">
+            <label for="profile-birthYear">Birth year</label>
+            <input
+              id="profile-birthYear"
+              name="birthYear"
+              inputmode="numeric"
+              autocomplete="off"
+              required
+            />
+            <p id="profile-birthYear-error" class="field-error" hidden></p>
+          </div>
+
+          <div class="field">
+            <label for="profile-dietary">Dietary needs <span class="optional">(optional)</span></label>
+            <input id="profile-dietary" name="dietary" autocomplete="off" />
+          </div>
+
+          <div class="field">
+            <label for="profile-access">Access needs <span class="optional">(optional)</span></label>
+            <input id="profile-access" name="access" autocomplete="off" />
+          </div>
+
+          <div class="field">
+            <label for="profile-interests">Interests <span class="optional">(optional)</span></label>
+            <input id="profile-interests" name="interests" autocomplete="off" />
+          </div>
+
+          <p id="profile-error" class="message error" hidden></p>
+
+          <div class="actions">
+            <button id="profile-submit" type="submit" class="primary">Add person</button>
+            <button id="profile-cancel" type="button" hidden>Cancel editing</button>
+          </div>
+        </form>
+
+        <dialog id="delete-dialog" aria-labelledby="delete-dialog-text">
+          <p id="delete-dialog-text"></p>
+          <div class="actions">
+            <button id="delete-confirm" type="button" class="danger">Delete</button>
+            <button id="delete-cancel" type="button" autofocus>Cancel</button>
+          </div>
+        </dialog>
       </section>
     </main>
 
