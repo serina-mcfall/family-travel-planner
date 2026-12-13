@@ -16,7 +16,7 @@
 - Currency: NZD only. `estimatedCost` is always for the **whole group**.
 - Trip length: at most **14 days**, counting both the start and end day.
 - KV: binding `FAMILY`, one key `"profiles"`, holding a JSON array of `Profile`.
-- The Claude key lives only in `.dev.vars` (local) and as a Worker secret (live). Never in the page, a commit or a log.
+- The Claude key lives only in `.dev.vars.local` (local, created by me with the hidden-paste command, never by Claude) and as a Worker secret (live). Never in the page, a commit or a log.
 - **Never put profile text or Claude's text into the page with `innerHTML`.** Use `textContent` and `createElement`. Both can contain characters that would otherwise become HTML.
 - Dates are `YYYY-MM-DD` strings. Date maths uses UTC (`Date.UTC`), because local time in New Zealand would shift days.
 - Accessibility items in the spec are requirements, not polish.
@@ -556,7 +556,7 @@ const response = await client.messages.parse({
 - [ ] **Step 1:** Write `buildTripMessage`, and check its output by logging it once.
 - [ ] **Step 2:** Write `generateItinerary` with the four checks.
 - [ ] **Step 3:** Add the route. Validate the body against `readProfiles` ids, pick the travellers, and call `generateItinerary(env.ANTHROPIC_API_KEY, ...)`.
-- [ ] **Step 4:** Make sure your real key is in `.dev.vars`, then run `npm run dev`.
+- [ ] **Step 4:** Make sure your real key is in `.dev.vars.local`, then run `npm run dev`.
 - [ ] **Step 5:** Add a profile with the Task 6 `PUT`, then:
 
 ```bash
@@ -566,7 +566,7 @@ curl -s -X POST http://localhost:8787/api/plan -H "Content-Type: application/jso
 Expected: after 20–40 seconds, an `itinerary` with 2 days. This costs a few cents.
 
 - [ ] **Step 6:** Send the same request with `"travellerIds":[]`. Expected: an instant 400, with no Claude call made.
-- [ ] **Step 7:** Temporarily change the key in `.dev.vars` to a wrong value and restart. Expected: the friendly 502, and the terminal log doesn't show the key. Then put the real key back.
+- [ ] **Step 7:** Run `npx wrangler dev --env-file` with a scratch file holding a wrong key. Expected: the friendly 502, and the terminal log doesn't show the key.
 - [ ] **Step 8:** `npm run typecheck` and `npm test`. Expected: both clean.
 - [ ] **Step 9: Commit**
 
