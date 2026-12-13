@@ -4,9 +4,35 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Family Travel Planner</title>
+    <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
-    <h1>Family Travel Planner</h1>
+    <a class="skip-link" href="#main">Skip to main content</a>
+
+    <header class="site-header">
+      <h1>Family Travel Planner</h1>
+      <nav aria-label="Main">
+        <ul>
+          <li><a href="#plan">Plan a trip</a></li>
+          <li><a href="#family">Family</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <section id="plan" aria-labelledby="plan-heading">
+        <h2 id="plan-heading" tabindex="-1">Plan a trip</h2>
+        <p>The trip form will go here.</p>
+      </section>
+
+      <section id="family" aria-labelledby="family-heading" hidden>
+        <h2 id="family-heading" tabindex="-1">Family</h2>
+        <p>Family profiles will go here.</p>
+      </section>
+    </main>
+
+    <!-- Screen readers announce whatever is put in here. -->
+    <div id="status" class="visually-hidden" aria-live="polite"></div>
 
     <script type="module" src="/app.js"></script>
   </body>
