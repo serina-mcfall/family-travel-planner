@@ -1,13 +1,7 @@
 import type { Profile } from '../shared/types'
 import { getProfiles, saveProfiles } from './api'
+import { byId } from './dom'
 import { announce } from './status'
-
-// Finds an element the page is guaranteed to have, or fails loudly.
-function byId<T extends HTMLElement>(id: string): T {
-  const element = document.getElementById(id)
-  if (!element) throw new Error(`Missing #${id} in index.html`)
-  return element as T
-}
 
 const OPTIONAL_FIELDS = ['dietary', 'access', 'interests'] as const
 

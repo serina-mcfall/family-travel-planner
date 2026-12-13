@@ -1,4 +1,5 @@
 import { initFamily } from './family'
+import { initPlan } from './plan'
 
 // The two screens, keyed by their URL hash.
 const SCREENS = ['plan', 'family'] as const
@@ -44,3 +45,4 @@ window.addEventListener('hashchange', () => {
 showScreen(false)
 
 void initFamily()
+void initPlan()

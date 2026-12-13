@@ -311,3 +311,153 @@ dialog p {
 dialog::backdrop {
   background: rgb(31 42 46 / 0.55);
 }
+
+/* ---- Trip form ---- */
+.field-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space);
+}
+
+.field-row .field {
+  flex: 1 1 12rem;
+}
+
+fieldset {
+  border: none;
+  padding: 0;
+  margin: 0 0 var(--space);
+}
+
+legend {
+  padding: 0;
+  margin-bottom: 0.4rem;
+  font-weight: 600;
+}
+
+.choices {
+  display: grid;
+  gap: 0.35rem;
+}
+
+/* A whole label is clickable, so the target is big. */
+label.choice {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+label.choice input {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+label.choice input[aria-invalid='true'] {
+  outline: 2px solid var(--error);
+  outline-offset: 2px;
+}
+
+textarea {
+  width: 100%;
+  max-width: 36rem;
+  padding: 0.55rem 0.7rem;
+  font: inherit;
+  color: var(--ink);
+  border: 1px solid #8a8378;
+  border-radius: 6px;
+}
+
+textarea[aria-invalid='true'] {
+  border: 2px solid var(--error);
+}
+
+.loading {
+  margin-top: var(--space);
+  font-style: italic;
+}
+
+/* ---- Itinerary ---- */
+.itinerary {
+  margin-top: calc(var(--space) * 2);
+}
+
+.itinerary h3 {
+  font-size: 1.5rem;
+  color: var(--accent);
+}
+
+.day {
+  margin-bottom: var(--space);
+}
+
+.day h4 {
+  margin: 0 0 0.75rem;
+  font-size: 1.15rem;
+}
+
+.day-theme {
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+.activities {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.activity {
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.activity p {
+  margin: 0.25rem 0;
+}
+
+.activity-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.75rem;
+}
+
+.activity-time {
+  min-width: 3.2rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-soft);
+}
+
+.cost {
+  margin-left: auto;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.family-notes {
+  padding: 0.5rem 0.75rem;
+  background: var(--accent-soft);
+  border-radius: 6px;
+}
+
+.day-total {
+  margin: 0;
+  padding-top: 0.75rem;
+  border-top: 2px solid var(--line);
+  text-align: right;
+  font-weight: 600;
+}
+
+.trip-total {
+  padding: 0.75rem var(--space);
+  text-align: right;
+  font-size: 1.2rem;
+  font-weight: 700;
+  background: var(--accent-soft);
+  border-radius: var(--radius);
+}
