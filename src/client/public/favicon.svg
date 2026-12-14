@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- The banner's four sunset bands, with a paper plane in dusk. -->
+  <clipPath id="tile"><rect width="64" height="64" rx="14"/></clipPath>
+  <g clip-path="url(#tile)">
+    <rect width="64" height="16" fill="#a090be"/>
+    <rect y="16" width="64" height="16" fill="#c79ab6"/>
+    <rect y="32" width="64" height="16" fill="#f0a98a"/>
+    <rect y="48" width="64" height="16" fill="#f6c47a"/>
+  </g>
+  <path d="M10 33 L54 13 L41 52 L31 39 Z" fill="#fffdf7" stroke="#2e2140" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M54 13 L31 39 L29 50" fill="none" stroke="#2e2140" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>
