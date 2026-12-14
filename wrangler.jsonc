@@ -10,5 +10,12 @@
   },
   "kv_namespaces": [
     { "binding": "FAMILY", "id": "1e5164c4aa944efe8cb223aaedfafe80" }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "family-travel-planner",
+      "database_id": "66b624d1-3250-497f-b976-d4af8292cc9c"
+    }
   ]
 }

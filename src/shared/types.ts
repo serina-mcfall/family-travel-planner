@@ -1,3 +1,5 @@
+import type { Itinerary } from './itinerary'
+
 export type BudgetLevel = 'budget' | 'mid' | 'splurge'
 
 export interface Profile {
@@ -16,6 +18,37 @@ export interface TripRequest {
   travellerIds: string[]
   budgetLevel: BudgetLevel
   notes?: string
+}
+
+// A traveller's name copied into a saved trip, so a past trip still names
+// people who were later removed from Family.
+export interface TravellerSnapshot {
+  id: string
+  name: string
+}
+
+// One saved trip, exactly as it was when saved.
+export interface SavedTrip {
+  id: string
+  destination: string
+  startDate: string // YYYY-MM-DD
+  endDate: string // YYYY-MM-DD
+  budgetLevel: BudgetLevel
+  notes?: string
+  travellers: TravellerSnapshot[]
+  itinerary: Itinerary
+  savedAt: string // ISO timestamp
+}
+
+// What a postcard in the list needs. `total` comes from sumCosts.
+export interface TripSummary {
+  id: string
+  destination: string
+  startDate: string
+  endDate: string
+  travellerCount: number
+  total: number
+  savedAt: string
 }
 
 // Either the checked value, or one message per field name

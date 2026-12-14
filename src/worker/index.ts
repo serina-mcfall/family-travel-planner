@@ -7,6 +7,7 @@ const PLAN_FAILED = "Couldn't create a plan this time, please try again."
 
 interface Env {
   FAMILY: KVNamespace
+  DB: D1Database
   ANTHROPIC_API_KEY: string
 }
 
