@@ -10,17 +10,18 @@ It's built for my family and a few friends, behind Cloudflare Access. It has a g
 - **Plan a trip:** choose a destination, dates (up to 14 days), travellers and a budget level. Claude returns a structured itinerary in about half a minute.
 - **Costs:** each activity has a rough cost for the whole group in NZD. Day and trip totals are added up in code, never by the AI.
 - **Saved trips:** keep the plans you like as postcards, under *Coming up* (with a countdown) and *Memories*. Open one to see every day again, or delete it.
+- **Savings planner:** on a trip that hasn't started yet, add travel, accommodation and spending money, and how much is already saved. A jar fills with coins, and the note shows how much to put aside each week, fortnight and month.
 
 ## How it's built
 
 | Part | Tools |
 |---|---|
 | Page | React 19, Vite, CSS Modules, self-hosted Caveat font, Tabler icons |
-| API | One Cloudflare Worker: `GET`/`PUT /api/profiles`, `POST /api/plan`, and `GET`/`POST /api/trips`, `GET`/`DELETE /api/trips/:id` |
-| Storage | Cloudflare KV for the family list; Cloudflare D1 (SQL) for saved trips, created by the migration in `migrations/` |
+| API | One Cloudflare Worker: `GET`/`PUT /api/profiles`, `POST /api/plan`, and `GET`/`POST /api/trips`, `GET`/`DELETE /api/trips/:id`, `PUT /api/trips/:id/savings` |
+| Storage | Cloudflare KV for the family list; Cloudflare D1 (SQL) for saved trips and their savings, created by the migrations in `migrations/` |
 | AI | Claude (`claude-opus-5-5`) through the Anthropic SDK, with a Zod schema for structured output |
 | Access | Cloudflare Access in front of every URL |
-| Tests | Vitest, for validation, ages, cost totals and trip countdowns |
+| Tests | Vitest, for validation, ages, cost totals, trip countdowns and savings amounts |
 
 Design notes and build plans live in [`docs/superpowers/`](docs/superpowers/).
 
@@ -33,7 +34,8 @@ Accessibility is a requirement, not polish:
 - form errors sit beside their fields and are linked for screen readers
 - the delete confirmation is a native modal `<dialog>`
 - doodles are hidden from screen readers; handwriting is used only for headings
-- the paper-plane animation stops when "reduce motion" is turned on
+- the paper-plane and savings-jar animations stop when "reduce motion" is turned on
+- the savings jar is decoration; the words beside it say the same thing
 - every text and background colour pair is measured against WCAG AA
 
 ## Running it locally
@@ -46,7 +48,7 @@ You need Node.js (built with version 24) and a Claude API key from the [Claude C
    npm install
    ```
 
-2. Create the local saved-trips table:
+2. Create the local saved-trips tables:
 
    ```bash
    npx wrangler d1 migrations apply DB --local
@@ -79,7 +81,7 @@ You need Node.js (built with version 24) and a Claude API key from the [Claude C
 | `npm run preview` | Builds the page and serves it through Wrangler, the way Cloudflare will |
 | `npm run deploy` | Builds and deploys to Cloudflare |
 
-Before the first deploy of a new migration, apply it to the live database:
+Before deploying a new migration, apply it to the live database first:
 
 ```bash
 npx wrangler d1 migrations apply DB --remote
