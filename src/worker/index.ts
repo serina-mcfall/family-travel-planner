@@ -1,4 +1,5 @@
 import Anthropic from '@anthropic-ai/sdk'
+import { deleteDream, insertDream, listDreams, setWentOn, updateDream } from './dreams'
 import { generateItinerary } from './plan'
 import { readProfiles, writeProfiles } from './profiles'
 import { deleteTrip, getTrip, insertTrip, listTrips, updateSavings } from './trips'
@@ -7,17 +8,24 @@ import {
   validateProfiles,
   validateSavedTrip,
   validateSavings,
+  validateDream,
   validateTripRequest,
+  validateWentOn,
 } from './validate'
 
 const PLAN_FAILED = "Couldn't create a plan this time, please try again."
 const TRIPS_FAILED = "Couldn't reach your saved trips. Please try again."
 const TRIP_NOT_FOUND = "That trip isn't here any more."
+const DREAMS_FAILED = "Couldn't reach your dream places. Please try again."
+const DREAM_NOT_FOUND = "That dream isn't here any more."
 
 // "/api/trips/t_9c2e41ab" → "t_9c2e41ab". Only letters, digits, _ and -.
 const TRIP_PATH = /^\/api\/trips\/([A-Za-z0-9_-]+)$/
 // "/api/trips/t_9c2e41ab/savings" → "t_9c2e41ab".
 const SAVINGS_PATH = /^\/api\/trips\/([A-Za-z0-9_-]+)\/savings$/
+// "/api/dreams/d_1a2b3c4d" and "/api/dreams/d_1a2b3c4d/went" → "d_1a2b3c4d".
+const DREAM_PATH = /^\/api\/dreams\/([A-Za-z0-9_-]+)$/
+const WENT_PATH = /^\/api\/dreams\/([A-Za-z0-9_-]+)\/went$/
 
 interface Env {
   FAMILY: KVNamespace
@@ -88,6 +96,19 @@ export default {
       }
     }
 
+    if (
+      url.pathname === '/api/dreams' ||
+      DREAM_PATH.test(url.pathname) ||
+      WENT_PATH.test(url.pathname)
+    ) {
+      try {
+        return await handleDreams(request, env, url.pathname)
+      } catch (error) {
+        console.error(`Dreams failed: ${error instanceof Error ? error.message : 'unknown error'}`)
+        return Response.json({ error: DREAMS_FAILED }, { status: 500 })
+      }
+    }
+
     return Response.json({ error: 'Not found' }, { status: 404 })
   },
 }
@@ -142,6 +163,46 @@ async function handleTrips(request: Request, env: Env, path: string): Promise<Re
     return (await deleteTrip(env.DB, id))
       ? new Response(null, { status: 204 })
       : Response.json({ error: TRIP_NOT_FOUND }, { status: 404 })
+  }
+
+  return Response.json({ error: 'Not found' }, { status: 404 })
+}
+
+// List, add, edit, tick off, move back and delete dream places.
+async function handleDreams(request: Request, env: Env, path: string): Promise<Response> {
+  const notFound = () => Response.json({ error: DREAM_NOT_FOUND }, { status: 404 })
+
+  // "We went!" (a date) or "Move back to dreams" (null).
+  const wentId = WENT_PATH.exec(path)?.[1]
+  if (wentId) {
+    if (request.method !== 'PUT') return Response.json({ error: 'Not found' }, { status: 404 })
+    const result = validateWentOn(await readJson(request))
+    if (!result.ok) return Response.json({ errors: result.errors }, { status: 400 })
+    const dream = await setWentOn(env.DB, wentId, result.value)
+    return dream ? Response.json({ dream }) : notFound()
+  }
+
+  const id = DREAM_PATH.exec(path)?.[1]
+
+  if (!id && request.method === 'GET') {
+    return Response.json({ dreams: await listDreams(env.DB) })
+  }
+
+  if (!id && request.method === 'POST') {
+    const result = validateDream(await readJson(request))
+    if (!result.ok) return Response.json({ errors: result.errors }, { status: 400 })
+    return Response.json({ dream: await insertDream(env.DB, result.value) }, { status: 201 })
+  }
+
+  if (id && request.method === 'PUT') {
+    const result = validateDream(await readJson(request))
+    if (!result.ok) return Response.json({ errors: result.errors }, { status: 400 })
+    const dream = await updateDream(env.DB, id, result.value)
+    return dream ? Response.json({ dream }) : notFound()
+  }
+
+  if (id && request.method === 'DELETE') {
+    return (await deleteDream(env.DB, id)) ? new Response(null, { status: 204 }) : notFound()
   }
 
   return Response.json({ error: 'Not found' }, { status: 404 })
