@@ -23,6 +23,13 @@ export function Sidebar({ current }: { current: Screen }) {
 
       <div className={styles.post} aria-hidden="true" />
 
+      <p className={styles.tagline}>
+        <Doodle name="map" size={18} />
+        <span>explore</span>
+        <span>dream</span>
+        <span>discover</span>
+      </p>
+
       <div className={styles.doodles}>
         <Doodle name="butterfly" size={26} tilt={-15} className={styles.pink} />
         <Doodle name="sparkles" size={18} className={styles.gold} />

@@ -47,6 +47,11 @@
   border-color: #e9a6c3;
 }
 
+.yellowNote {
+  background: var(--hl-yellow); /* ink 10.4:1 */
+  border-color: #ecc97a;
+}
+
 .blueNote {
   background: var(--hl-blue);
   border-color: #9dc2e6;

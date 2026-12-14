@@ -101,8 +101,7 @@ label {
 
 input,
 textarea {
-  width: 100%;
-  max-width: 28rem;
+  width: 100%; /* each form sets its own width, so fields line up */
   padding: 0.55rem 0.7rem;
   font: inherit;
   color: var(--ink);

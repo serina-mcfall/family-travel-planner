@@ -1,7 +1,9 @@
 .banner {
   position: relative;
-  min-height: 9rem;
-  padding: 1.25rem 1.5rem;
+  display: flex;
+  align-items: center;
+  min-height: 11rem;
+  padding: 1.5rem 2rem;
   color: var(--dusk); /* passes on all four bands: 5.1:1 or more */
   overflow: hidden;
   isolation: isolate; /* keeps the bands behind the text, not behind the page */
@@ -41,7 +43,7 @@
   margin: 0;
   font-family: var(--font-hand);
   font-weight: 700;
-  font-size: 2.6rem;
+  font-size: 3.2rem;
   line-height: 1.05;
 }
 
@@ -51,48 +53,54 @@
 }
 
 .subtitle {
-  margin: 0.35rem 0 0;
+  margin: 0.5rem 0 0;
   font-weight: 600;
+  font-size: 1.05rem;
 }
 
 .flightPath {
   position: absolute;
-  top: 1.1rem;
-  right: 1.5rem;
+  top: 1.4rem;
+  right: 2rem;
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.5rem;
 }
 
 .dashes {
-  width: 5rem;
+  width: 7rem;
   border-top: 2px dashed currentColor;
 }
 
 .butterfly {
   position: absolute;
-  top: 3.4rem;
-  right: 9rem;
+  top: 4rem;
+  right: 12rem;
 }
 
 .cloud {
   position: absolute;
-  right: 5.5rem;
-  bottom: 1.6rem;
+  right: 7rem;
+  bottom: 2.2rem;
   color: var(--note);
 }
 
 .sun {
   position: absolute;
-  right: 1.5rem;
-  bottom: 0.9rem;
+  right: 2rem;
+  bottom: 1.2rem;
   color: var(--note);
 }
 
 /* Narrow screens: keep the title clear of the decorations. */
 @media (max-width: 700px) {
+  .banner {
+    min-height: 8rem;
+    padding: 1.25rem 1.25rem;
+  }
+
   .title {
-    font-size: 2.1rem;
+    font-size: 2.4rem;
   }
 
   .flightPath,

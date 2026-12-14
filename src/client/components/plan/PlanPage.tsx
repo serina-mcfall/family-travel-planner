@@ -6,6 +6,7 @@ import { requestPlan } from '../../api'
 import { formatDate } from '../../format'
 import { Banner } from '../Banner'
 import { DayCard } from './DayCard'
+import { HowItWorks } from './HowItWorks'
 import { PlaneLoader } from './PlaneLoader'
 import { TipsNote } from './TipsNote'
 import { TotalNote } from './TotalNote'
@@ -72,18 +73,21 @@ export function PlanPage({
       <Banner headingId="plan-heading" title={bannerTitle} subtitle={bannerSubtitle} />
 
       <div className={styles.page}>
-        {profiles.length === 0 ? (
-          <p className={styles.noFamily}>
-            Add your family first, so plans can suit everyone. <a href="#family">Go to Family</a>
-          </p>
-        ) : (
-          <TripForm
-            profiles={profiles}
-            onSubmit={handleSubmit}
-            errors={errors}
-            busy={status === 'planning'}
-          />
-        )}
+        <div className={styles.top}>
+          {profiles.length === 0 ? (
+            <p className={styles.noFamily}>
+              Add your family first, so plans can suit everyone. <a href="#family">Go to Family</a>
+            </p>
+          ) : (
+            <TripForm
+              profiles={profiles}
+              onSubmit={handleSubmit}
+              errors={errors}
+              busy={status === 'planning'}
+            />
+          )}
+          <HowItWorks />
+        </div>
 
         {status === 'planning' && <PlaneLoader />}
 

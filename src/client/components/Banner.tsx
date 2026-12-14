@@ -23,19 +23,19 @@ export function Banner({
 
       <div className={styles.text}>
         <h2 id={headingId} tabIndex={-1} className={styles.title}>
-          {title} <Doodle name="sparkles" size={22} />
+          {title} <Doodle name="sparkles" size={26} />
         </h2>
         {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
       </div>
 
       <div className={styles.flightPath} aria-hidden="true">
-        <Doodle name="plane" size={20} />
+        <Doodle name="plane" size={28} />
         <span className={styles.dashes} />
-        <Doodle name="heart" size={16} />
+        <Doodle name="heart" size={20} />
       </div>
-      <Doodle name="butterfly" size={22} tilt={12} className={styles.butterfly} />
-      <Doodle name="cloud" size={28} className={styles.cloud} />
-      <Doodle name="sun" size={26} className={styles.sun} />
+      <Doodle name="butterfly" size={30} tilt={12} className={styles.butterfly} />
+      <Doodle name="cloud" size={42} className={styles.cloud} />
+      <Doodle name="sun" size={36} className={styles.sun} />
     </header>
   )
 }

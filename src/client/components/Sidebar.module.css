@@ -80,6 +80,28 @@
   border-radius: 2px;
 }
 
+.tagline {
+  margin: 0;
+  font-family: var(--font-hand);
+  font-weight: 500;
+  font-size: 1.3rem;
+  line-height: 1.2;
+  color: var(--plum); /* 8.7:1 on sidebar */
+}
+
+/* One word per line, each a little further along, like a path. */
+.tagline span {
+  display: block;
+}
+
+.tagline span:nth-child(3) {
+  padding-left: 0.8rem;
+}
+
+.tagline span:nth-child(4) {
+  padding-left: 1.6rem;
+}
+
 .doodles {
   display: flex;
   flex-wrap: wrap;
@@ -124,6 +146,7 @@
   }
 
   .post,
+  .tagline,
   .doodles {
     display: none;
   }

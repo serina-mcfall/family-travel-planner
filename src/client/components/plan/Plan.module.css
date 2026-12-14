@@ -262,3 +262,43 @@ legend {
     position: static;
   }
 }
+
+/* ---- Form and "How it works" side by side on wide screens ---- */
+.top {
+  display: grid;
+  grid-template-columns: minmax(0, 40rem) minmax(14rem, 18rem);
+  gap: 2rem;
+  align-items: start;
+}
+
+.howItWorks {
+  margin-top: 1.5rem;
+}
+
+.steps {
+  margin: 0;
+  padding-left: 1.3rem;
+}
+
+.steps li + li {
+  margin-top: 0.5rem;
+}
+
+.howButterfly {
+  position: absolute;
+  right: 0.75rem;
+  bottom: -0.9rem;
+  color: #c0577f;
+}
+
+/* Narrower screens: the guide moves under the form. */
+@media (max-width: 1100px) {
+  .top {
+    grid-template-columns: minmax(0, 40rem);
+  }
+
+  .howItWorks {
+    margin-top: 0;
+    max-width: 40rem;
+  }
+}
