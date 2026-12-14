@@ -1,9 +1,15 @@
 import Anthropic from '@anthropic-ai/sdk'
 import { generateItinerary } from './plan'
 import { readProfiles, writeProfiles } from './profiles'
-import { isRecord, validateProfiles, validateTripRequest } from './validate'
+import { deleteTrip, getTrip, insertTrip, listTrips } from './trips'
+import { isRecord, validateProfiles, validateSavedTrip, validateTripRequest } from './validate'
 
 const PLAN_FAILED = "Couldn't create a plan this time, please try again."
+const TRIPS_FAILED = "Couldn't reach your saved trips. Please try again."
+const TRIP_NOT_FOUND = "That trip isn't here any more."
+
+// "/api/trips/t_9c2e41ab" → "t_9c2e41ab". Only letters, digits, _ and -.
+const TRIP_PATH = /^\/api\/trips\/([A-Za-z0-9_-]+)$/
 
 interface Env {
   FAMILY: KVNamespace
@@ -61,8 +67,57 @@ export default {
       }
     }
 
+    if (url.pathname === '/api/trips' || TRIP_PATH.test(url.pathname)) {
+      try {
+        return await handleTrips(request, env, url.pathname)
+      } catch (error) {
+        console.error(`Trips failed: ${error instanceof Error ? error.message : 'unknown error'}`)
+        return Response.json({ error: TRIPS_FAILED }, { status: 500 })
+      }
+    }
+
     return Response.json({ error: 'Not found' }, { status: 404 })
   },
+}
+
+// Save, list, open and delete saved trips.
+async function handleTrips(request: Request, env: Env, path: string): Promise<Response> {
+  const id = TRIP_PATH.exec(path)?.[1]
+
+  if (!id && request.method === 'GET') {
+    return Response.json({ trips: await listTrips(env.DB) })
+  }
+
+  if (!id && request.method === 'POST') {
+    const profiles = await readProfiles(env.FAMILY)
+    const result = validateSavedTrip(await readJson(request), profiles)
+    if (!result.ok) {
+      return Response.json({ errors: result.errors }, { status: 400 })
+    }
+    const { trip, itinerary } = result.value
+    // Copy names now, in the order chosen, so the trip keeps them for good.
+    const travellers = trip.travellerIds.flatMap((travellerId) => {
+      const person = profiles.find((p) => p.id === travellerId)
+      return person ? [{ id: person.id, name: person.name }] : []
+    })
+    const newId = await insertTrip(env.DB, trip, itinerary, travellers)
+    return Response.json({ id: newId }, { status: 201 })
+  }
+
+  if (id && request.method === 'GET') {
+    const trip = await getTrip(env.DB, id)
+    return trip
+      ? Response.json({ trip })
+      : Response.json({ error: TRIP_NOT_FOUND }, { status: 404 })
+  }
+
+  if (id && request.method === 'DELETE') {
+    return (await deleteTrip(env.DB, id))
+      ? new Response(null, { status: 204 })
+      : Response.json({ error: TRIP_NOT_FOUND }, { status: 404 })
+  }
+
+  return Response.json({ error: 'Not found' }, { status: 404 })
 }
 
 // A body that isn't valid JSON becomes undefined, so validation rejects it
