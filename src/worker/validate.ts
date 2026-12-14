@@ -1,5 +1,11 @@
 import { ItinerarySchema, type Itinerary } from '../shared/itinerary'
-import type { BudgetLevel, Profile, TripRequest, ValidationResult } from '../shared/types'
+import type {
+  BudgetLevel,
+  Profile,
+  TripRequest,
+  TripSavings,
+  ValidationResult,
+} from '../shared/types'
 
 const MAX_TRIP_DAYS = 14
 const DAY_MS = 24 * 60 * 60 * 1000
@@ -180,4 +186,36 @@ export function validateSavedTrip(
 
   if (!trip.ok || !itinerary.success) return { ok: false, errors }
   return { ok: true, value: { trip: trip.value, itinerary: itinerary.data } }
+}
+
+const MAX_AMOUNT = 1_000_000
+const SAVINGS_FIELDS = ['travel', 'accommodation', 'spending', 'saved'] as const
+
+// Checks the savings planner's four amounts: whole NZ dollars from 0 to
+// $1,000,000. A missing amount counts as 0. Errors are keyed by field, so
+// each appears beside its own box.
+export function validateSavings(input: unknown): ValidationResult<TripSavings> {
+  if (!isRecord(input)) {
+    return { ok: false, errors: { form: 'The savings amounts were missing.' } }
+  }
+
+  const errors: Record<string, string> = {}
+  const value: TripSavings = { travel: 0, accommodation: 0, spending: 0, saved: 0 }
+
+  for (const field of SAVINGS_FIELDS) {
+    const amount = input[field]
+    if (amount === undefined) continue
+    if (
+      typeof amount !== 'number' ||
+      !Number.isInteger(amount) ||
+      amount < 0 ||
+      amount > MAX_AMOUNT
+    ) {
+      errors[field] = 'Please enter a whole number of dollars, like 250.'
+    } else {
+      value[field] = amount
+    }
+  }
+
+  return Object.keys(errors).length > 0 ? { ok: false, errors } : { ok: true, value }
 }

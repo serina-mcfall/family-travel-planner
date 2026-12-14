@@ -1,5 +1,10 @@
 import { describe, it, expect } from 'vitest'
-import { validateProfiles, validateSavedTrip, validateTripRequest } from './validate'
+import {
+  validateProfiles,
+  validateSavedTrip,
+  validateSavings,
+  validateTripRequest,
+} from './validate'
 
 const knownIds = ['p_a', 'p_b']
 
@@ -198,5 +203,45 @@ describe('validateSavedTrip', () => {
   it('rejects an end date before the start date', () => {
     const backwards = trip({ startDate: '2027-01-08', endDate: '2027-01-04' })
     expect(saveErrors(save({ trip: backwards }))).toEqual(['endDate'])
+  })
+})
+
+describe('validateSavings', () => {
+  const valid = { travel: 400, accommodation: 520, spending: 150, saved: 450 }
+
+  function savingsErrors(input: unknown): string[] {
+    const result = validateSavings(input)
+    return result.ok ? [] : Object.keys(result.errors)
+  }
+
+  it('accepts four whole-dollar amounts and returns them', () => {
+    expect(validateSavings(valid)).toEqual({ ok: true, value: valid })
+  })
+
+  it('counts missing amounts as 0', () => {
+    expect(validateSavings({ travel: 100 })).toEqual({
+      ok: true,
+      value: { travel: 100, accommodation: 0, spending: 0, saved: 0 },
+    })
+  })
+
+  it('rejects a negative amount', () => {
+    expect(savingsErrors({ ...valid, travel: -5 })).toEqual(['travel'])
+  })
+
+  it('rejects an amount that is not whole dollars', () => {
+    expect(savingsErrors({ ...valid, accommodation: 12.5 })).toEqual(['accommodation'])
+  })
+
+  it('rejects an amount written as text', () => {
+    expect(savingsErrors({ ...valid, spending: 'lots' })).toEqual(['spending'])
+  })
+
+  it('rejects an amount over $1,000,000', () => {
+    expect(savingsErrors({ ...valid, saved: 1000001 })).toEqual(['saved'])
+  })
+
+  it('rejects a body that is not an object', () => {
+    expect(savingsErrors(null)).toEqual(['form'])
   })
 })

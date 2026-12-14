@@ -3,7 +3,8 @@ export type TripGroup = 'upcoming' | 'past'
 const DAY_MS = 24 * 60 * 60 * 1000
 
 // "YYYY-MM-DD" as a whole-day number. UTC keeps time zones from shifting it.
-function dayNumber(date: string): number {
+// Shared with savings.ts, so both count days the same way.
+export function dayNumber(date: string): number {
   const [year, month, day] = date.split('-').map(Number)
   return Date.UTC(year, month - 1, day) / DAY_MS
 }
