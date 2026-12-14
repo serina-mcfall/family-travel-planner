@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { Profile } from '../shared/types'
 import { getProfiles } from './api'
 import { Banner } from './components/Banner'
+import { FamilyPage } from './components/family/FamilyPage'
 import { LiveRegion } from './components/LiveRegion'
 import { Sidebar } from './components/Sidebar'
 import { useHashScreen } from './useHashScreen'
@@ -13,6 +14,13 @@ export function App() {
   // Shared state lives here because both screens need it ("lifting state up").
   const [profiles, setProfiles] = useState<Profile[]>([])
   const [message, setMessage] = useState('')
+
+  // Clearing first means the same message ("Saved Mia.") is announced again
+  // if it happens twice in a row.
+  function announce(text: string) {
+    setMessage('')
+    setTimeout(() => setMessage(text), 50)
+  }
 
   // Load the family once, when the app first appears.
   useEffect(() => {
@@ -45,12 +53,7 @@ export function App() {
             </p>
           </section>
         ) : (
-          <section aria-labelledby="family-heading">
-            <Banner headingId="family-heading" title="Who's coming?" />
-            <p className={styles.placeholder}>
-              The family notes arrive in Task 3. ({profiles.length} people saved.)
-            </p>
-          </section>
+          <FamilyPage profiles={profiles} onSaved={setProfiles} announce={announce} />
         )}
       </main>
 

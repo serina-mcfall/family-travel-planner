@@ -91,3 +91,82 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* ---- Shared controls (used by both screens) ---- */
+label {
+  display: block;
+  margin-bottom: 0.3rem;
+  font-weight: 600;
+}
+
+input,
+textarea {
+  width: 100%;
+  max-width: 28rem;
+  padding: 0.55rem 0.7rem;
+  font: inherit;
+  color: var(--ink);
+  background: var(--note);
+  border: 1px solid var(--field-border); /* 4.1:1 on note */
+  border-radius: 6px;
+}
+
+input[aria-invalid='true'],
+textarea[aria-invalid='true'] {
+  border: 2px solid var(--error);
+}
+
+button {
+  padding: 0.5rem 1rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--plum); /* 11.0:1 on note */
+  background: var(--note);
+  border: 2px solid var(--plum);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #f3ecf8; /* plum text still 9.7:1 */
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.button-primary {
+  color: var(--note); /* 11.0:1 on plum */
+  background: var(--plum);
+}
+
+.button-primary:hover {
+  background: #3a2450; /* 13.3:1 */
+}
+
+.button-danger {
+  color: var(--note); /* 7.2:1 on error red */
+  background: var(--error);
+  border-color: var(--error);
+}
+
+.button-danger:hover {
+  background: #8a1f16;
+}
+
+.button-quiet-danger {
+  color: var(--error); /* 7.2:1 on note */
+  border-color: var(--error);
+}
+
+.field-error {
+  margin: 0.35rem 0 0;
+  font-weight: 600;
+  color: var(--error);
+}
+
+/* A decorative "!" that screen readers skip. */
+.field-error::before {
+  content: '! ' / '';
+}
