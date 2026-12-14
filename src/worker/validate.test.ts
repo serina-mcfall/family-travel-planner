@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { validateProfiles, validateTripRequest } from './validate'
+import { validateProfiles, validateSavedTrip, validateTripRequest } from './validate'
 
 const knownIds = ['p_a', 'p_b']
 
@@ -132,5 +132,71 @@ describe('validateProfiles', () => {
 
   it('rejects two profiles with the same id', () => {
     expect(profileErrors([jo, { ...mia, id: 'p_a' }])).toEqual(['profiles'])
+  })
+})
+
+describe('validateSavedTrip', () => {
+  const profiles = [
+    { id: 'p_a', name: 'Grandma Jo', birthYear: 1952 },
+    { id: 'p_b', name: 'Mia', birthYear: 2014 },
+  ]
+  const itinerary = {
+    title: 'Napier escape',
+    summary: 'Two easy days.',
+    days: [
+      {
+        date: '2027-01-04',
+        theme: 'Seaside',
+        activities: [
+          {
+            time: '09:30',
+            title: 'Aquarium',
+            description: 'Sharks and penguins.',
+            familyNotes: 'Flat and indoors.',
+            estimatedCost: 50,
+          },
+        ],
+      },
+    ],
+    tips: ['Book ahead.'],
+  }
+
+  // A valid save. Each test changes one part.
+  function save(changes: Record<string, unknown> = {}): Record<string, unknown> {
+    return { trip: trip(), itinerary, ...changes }
+  }
+
+  function saveErrors(input: unknown): string[] {
+    const result = validateSavedTrip(input, profiles)
+    return result.ok ? [] : Object.keys(result.errors)
+  }
+
+  it('accepts a valid save and returns its trip and itinerary', () => {
+    const result = validateSavedTrip(save(), profiles)
+    expect(result).toEqual({ ok: true, value: { trip: trip(), itinerary } })
+  })
+
+  it('rejects a body that is not an object', () => {
+    expect(saveErrors(null)).toEqual(['form'])
+  })
+
+  it('rejects a missing itinerary', () => {
+    expect(saveErrors(save({ itinerary: undefined }))).toEqual(['itinerary'])
+  })
+
+  it('rejects an itinerary in the wrong shape', () => {
+    const broken = { ...itinerary, days: [{ ...itinerary.days[0], activities: 'lots' }] }
+    expect(saveErrors(save({ itinerary: broken }))).toEqual(['itinerary'])
+  })
+
+  it('rejects a traveller who is not in the family', () => {
+    expect(saveErrors(save({ trip: trip({ travellerIds: ['p_a', 'p_zzz'] }) }))).toEqual([
+      'travellerIds',
+    ])
+  })
+
+  it('rejects an end date before the start date', () => {
+    const backwards = trip({ startDate: '2027-01-08', endDate: '2027-01-04' })
+    expect(saveErrors(save({ trip: backwards }))).toEqual(['endDate'])
   })
 })

@@ -1,3 +1,4 @@
+import { ItinerarySchema, type Itinerary } from '../shared/itinerary'
 import type { BudgetLevel, Profile, TripRequest, ValidationResult } from '../shared/types'
 
 const MAX_TRIP_DAYS = 14
@@ -151,4 +152,32 @@ export function validateProfiles(input: unknown): ValidationResult<Profile[]> {
   }
 
   return { ok: true, value: profiles }
+}
+
+// Checks a "save this trip" request. The page sends back a plan Claude
+// already shaped, but anything arriving from a browser is checked again:
+// the trip by the same rules as planning, the itinerary by the same schema.
+export function validateSavedTrip(
+  input: unknown,
+  profiles: Profile[],
+): ValidationResult<{ trip: TripRequest; itinerary: Itinerary }> {
+  if (!isRecord(input)) {
+    return { ok: false, errors: { form: 'The trip to save was missing.' } }
+  }
+
+  const errors: Record<string, string> = {}
+
+  const trip = validateTripRequest(
+    input.trip,
+    profiles.map((person) => person.id),
+  )
+  if (!trip.ok) Object.assign(errors, trip.errors)
+
+  const itinerary = ItinerarySchema.safeParse(input.itinerary)
+  if (!itinerary.success) {
+    errors.itinerary = "This plan couldn't be read, so it wasn't saved."
+  }
+
+  if (!trip.ok || !itinerary.success) return { ok: false, errors }
+  return { ok: true, value: { trip: trip.value, itinerary: itinerary.data } }
 }
