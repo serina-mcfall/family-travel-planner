@@ -27,6 +27,14 @@ export interface TravellerSnapshot {
   name: string
 }
 
+// The savings planner's amounts for one trip, in whole NZ dollars.
+export interface TripSavings {
+  travel: number
+  accommodation: number
+  spending: number
+  saved: number
+}
+
 // One saved trip, exactly as it was when saved.
 export interface SavedTrip {
   id: string
@@ -38,6 +46,7 @@ export interface SavedTrip {
   travellers: TravellerSnapshot[]
   itinerary: Itinerary
   savedAt: string // ISO timestamp
+  savings: TripSavings
 }
 
 // What a postcard in the list needs. `total` comes from sumCosts.

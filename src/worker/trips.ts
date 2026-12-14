@@ -19,6 +19,11 @@ interface TripRow {
   travellers: string // JSON
   itinerary: string // JSON
   saved_at: string
+  // Added by migration 0002; existing rows default to 0.
+  travel_cost: number
+  accommodation_cost: number
+  spending_cost: number
+  already_saved: number
 }
 
 // Rows were written by insertTrip, so their JSON is trusted here.
@@ -32,6 +37,12 @@ function toSavedTrip(row: TripRow): SavedTrip {
     travellers: JSON.parse(row.travellers) as TravellerSnapshot[],
     itinerary: JSON.parse(row.itinerary) as Itinerary,
     savedAt: row.saved_at,
+    savings: {
+      travel: row.travel_cost,
+      accommodation: row.accommodation_cost,
+      spending: row.spending_cost,
+      saved: row.already_saved,
+    },
   }
   if (row.notes) trip.notes = row.notes
   return trip
