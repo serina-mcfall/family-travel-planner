@@ -1,0 +1,93 @@
+/* Golden-hour scrapbook palette. Every pair used for text or controls is
+   measured (WCAG AA: 4.5:1 text, 3:1 boundaries and focus rings). */
+:root {
+  /* Paper and ink */
+  --paper: #fbf3e4; /* page background */
+  --note: #fffdf7; /* paper notes */
+  --ink: #3a2b3f; /* main text: 11.9:1 on paper, 12.9:1 on note */
+  --ink-soft: #6b5a70; /* secondary text: 5.7:1 on paper, 6.2:1 on note */
+  --error: #a3261b; /* 6.7:1 on paper, 7.2:1 on note */
+
+  /* Sidebar and signposts */
+  --sidebar: #eadff2;
+  --sidebar-edge: #c9b6e4; /* decorative dashed edge */
+  --plum: #4a2f63; /* app name: 8.7:1 on sidebar */
+  --wood: #ddaa76;
+  --wood-current: #f4c98e;
+  --wood-ink: #3a2414; /* 7.0:1 on wood, 9.4:1 on wood-current */
+  --wood-post: #8a5a35;
+
+  /* Sunset banner bands, top to bottom; --dusk text passes on all four */
+  --band-1: #a090be; /* 5.1:1 (lightened from the mockup's #8c7bb0, which was 4.0:1) */
+  --band-2: #c79ab6; /* 6.2:1 */
+  --band-3: #f0a98a; /* 7.6:1 */
+  --band-4: #f6c47a; /* 9.3:1 */
+  --dusk: #2e2140;
+
+  /* Highlighter tags and sticky notes: ink passes on every one (8.5:1 or more) */
+  --hl-pink: #f7c1d9;
+  --hl-blue: #bfd9f2;
+  --hl-yellow: #fbe3a1;
+  --hl-green: #cdebc4;
+  --pink-box: #fbeaf0;
+
+  /* Decoration only */
+  --tape: #f2c9a0;
+  --pin: #b5815c;
+  --note-edge: #e6d3b3;
+
+  /* Controls */
+  --focus: #8a3b12; /* 7.0:1 on paper, 6.0:1 on sidebar, 3.7:1 on wood */
+  --field-border: #8a7a6a; /* 4.1:1 on note */
+
+  /* Type */
+  --font-hand: 'Caveat', cursive; /* headings and short labels only */
+  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  font-family: var(--font-body);
+  font-size: 100%;
+  line-height: 1.55;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+/* Visible focus on every control, for keyboard users. */
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+/* Text only screen readers see. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Movement is opt-in: components animate only inside
+   @media (prefers-reduced-motion: no-preference). This is the safety net. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -7,9 +7,11 @@
     "doc": "docs"
   },
   "scripts": {
-    "build:client": "esbuild src/client/main.ts --bundle --format=esm --outfile=public/app.js",
-    "dev": "npm run build:client && wrangler dev --env-file .dev.vars.local",
-    "deploy": "npm run build:client && wrangler deploy",
+    "dev:api": "mkdir -p dist && wrangler dev --env-file .dev.vars.local",
+    "dev:web": "vite",
+    "build": "vite build",
+    "preview": "vite build && wrangler dev --env-file .dev.vars.local",
+    "deploy": "vite build && wrangler deploy",
     "test": "vitest run",
     "typecheck": "tsc && tsc -p src/client"
   },
@@ -19,12 +21,19 @@
   "type": "module",
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",
+    "@fontsource/caveat": "^5.3.1",
+    "@tabler/icons-react": "^3.58.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261209.1",
-    "esbuild": "^0.28.2",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
     "typescript": "^7.0.2",
+    "vite": "^8.4.2",
     "vitest": "^5.1.2",
     "wrangler": "^4.173.0"
   }
