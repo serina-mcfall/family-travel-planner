@@ -1,8 +1,14 @@
 import Anthropic from '@anthropic-ai/sdk'
 import { generateItinerary } from './plan'
 import { readProfiles, writeProfiles } from './profiles'
-import { deleteTrip, getTrip, insertTrip, listTrips } from './trips'
-import { isRecord, validateProfiles, validateSavedTrip, validateTripRequest } from './validate'
+import { deleteTrip, getTrip, insertTrip, listTrips, updateSavings } from './trips'
+import {
+  isRecord,
+  validateProfiles,
+  validateSavedTrip,
+  validateSavings,
+  validateTripRequest,
+} from './validate'
 
 const PLAN_FAILED = "Couldn't create a plan this time, please try again."
 const TRIPS_FAILED = "Couldn't reach your saved trips. Please try again."
@@ -10,6 +16,8 @@ const TRIP_NOT_FOUND = "That trip isn't here any more."
 
 // "/api/trips/t_9c2e41ab" → "t_9c2e41ab". Only letters, digits, _ and -.
 const TRIP_PATH = /^\/api\/trips\/([A-Za-z0-9_-]+)$/
+// "/api/trips/t_9c2e41ab/savings" → "t_9c2e41ab".
+const SAVINGS_PATH = /^\/api\/trips\/([A-Za-z0-9_-]+)\/savings$/
 
 interface Env {
   FAMILY: KVNamespace
@@ -67,7 +75,11 @@ export default {
       }
     }
 
-    if (url.pathname === '/api/trips' || TRIP_PATH.test(url.pathname)) {
+    if (
+      url.pathname === '/api/trips' ||
+      TRIP_PATH.test(url.pathname) ||
+      SAVINGS_PATH.test(url.pathname)
+    ) {
       try {
         return await handleTrips(request, env, url.pathname)
       } catch (error) {
@@ -82,6 +94,21 @@ export default {
 
 // Save, list, open and delete saved trips.
 async function handleTrips(request: Request, env: Env, path: string): Promise<Response> {
+  // The savings planner's amounts for one trip.
+  const savingsId = SAVINGS_PATH.exec(path)?.[1]
+  if (savingsId && request.method === 'PUT') {
+    const result = validateSavings(await readJson(request))
+    if (!result.ok) {
+      return Response.json({ errors: result.errors }, { status: 400 })
+    }
+    return (await updateSavings(env.DB, savingsId, result.value))
+      ? Response.json({ savings: result.value })
+      : Response.json({ error: TRIP_NOT_FOUND }, { status: 404 })
+  }
+  if (savingsId) {
+    return Response.json({ error: 'Not found' }, { status: 404 })
+  }
+
   const id = TRIP_PATH.exec(path)?.[1]
 
   if (!id && request.method === 'GET') {

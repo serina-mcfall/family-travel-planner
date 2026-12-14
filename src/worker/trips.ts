@@ -5,6 +5,7 @@ import type {
   SavedTrip,
   TravellerSnapshot,
   TripRequest,
+  TripSavings,
   TripSummary,
 } from '../shared/types'
 
@@ -105,5 +106,23 @@ export async function getTrip(db: D1Database, id: string): Promise<SavedTrip | n
 // Returns false when there was no such trip.
 export async function deleteTrip(db: D1Database, id: string): Promise<boolean> {
   const result = await db.prepare('DELETE FROM trips WHERE id = ?').bind(id).run()
+  return result.meta.changes > 0
+}
+
+// Saves the savings planner's four amounts for one trip.
+// Returns false when there was no such trip.
+export async function updateSavings(
+  db: D1Database,
+  id: string,
+  savings: TripSavings,
+): Promise<boolean> {
+  const result = await db
+    .prepare(
+      `UPDATE trips
+         SET travel_cost = ?, accommodation_cost = ?, spending_cost = ?, already_saved = ?
+       WHERE id = ?`,
+    )
+    .bind(savings.travel, savings.accommodation, savings.spending, savings.saved, id)
+    .run()
   return result.meta.changes > 0
 }
