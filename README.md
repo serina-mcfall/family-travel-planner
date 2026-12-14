@@ -9,17 +9,18 @@ It's built for my family and a few friends, behind Cloudflare Access. It has a g
 - **Family:** save each person once, with their birth year, dietary needs, access needs and interests.
 - **Plan a trip:** choose a destination, dates (up to 14 days), travellers and a budget level. Claude returns a structured itinerary in about half a minute.
 - **Costs:** each activity has a rough cost for the whole group in NZD. Day and trip totals are added up in code, never by the AI.
+- **Saved trips:** keep the plans you like as postcards, under *Coming up* (with a countdown) and *Memories*. Open one to see every day again, or delete it.
 
 ## How it's built
 
 | Part | Tools |
 |---|---|
 | Page | React 19, Vite, CSS Modules, self-hosted Caveat font, Tabler icons |
-| API | One Cloudflare Worker: `GET`/`PUT /api/profiles`, `POST /api/plan` |
-| Storage | Cloudflare KV, one key holding the family list |
+| API | One Cloudflare Worker: `GET`/`PUT /api/profiles`, `POST /api/plan`, and `GET`/`POST /api/trips`, `GET`/`DELETE /api/trips/:id` |
+| Storage | Cloudflare KV for the family list; Cloudflare D1 (SQL) for saved trips, created by the migration in `migrations/` |
 | AI | Claude (`claude-opus-5-5`) through the Anthropic SDK, with a Zod schema for structured output |
 | Access | Cloudflare Access in front of every URL |
-| Tests | Vitest, for validation, ages and cost totals |
+| Tests | Vitest, for validation, ages, cost totals and trip countdowns |
 
 Design notes and build plans live in [`docs/superpowers/`](docs/superpowers/).
 
@@ -45,13 +46,19 @@ You need Node.js (built with version 24) and a Claude API key from the [Claude C
    npm install
    ```
 
-2. Save your key to `.dev.vars.local` (git ignores it). This command hides the key as you paste it:
+2. Create the local saved-trips table:
+
+   ```bash
+   npx wrangler d1 migrations apply DB --local
+   ```
+
+3. Save your key to `.dev.vars.local` (git ignores it). This command hides the key as you paste it:
 
    ```bash
    umask 077 && printf 'Paste your Claude key, then press Enter: ' && read -rs KEY && printf 'ANTHROPIC_API_KEY=%s\n' "$KEY" > .dev.vars.local && unset KEY && echo
    ```
 
-3. Run the Worker and the page in two terminals:
+4. Run the Worker and the page in two terminals:
 
    ```bash
    npm run dev:api
@@ -61,7 +68,7 @@ You need Node.js (built with version 24) and a Claude API key from the [Claude C
    npm run dev:web
    ```
 
-4. Open the address Vite prints (usually `http://localhost:5173`). The page reloads as you save.
+5. Open the address Vite prints (usually `http://localhost:5173`). The page reloads as you save.
 
 ## Other commands
 
@@ -71,5 +78,11 @@ You need Node.js (built with version 24) and a Claude API key from the [Claude C
 | `npm run typecheck` | Checks the Worker and the page with TypeScript |
 | `npm run preview` | Builds the page and serves it through Wrangler, the way Cloudflare will |
 | `npm run deploy` | Builds and deploys to Cloudflare |
+
+Before the first deploy of a new migration, apply it to the live database:
+
+```bash
+npx wrangler d1 migrations apply DB --remote
+```
 
 The live key is stored as a Worker secret with `npx wrangler secret put ANTHROPIC_API_KEY`, never in a file.
