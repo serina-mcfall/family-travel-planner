@@ -1,0 +1,34 @@
+import type { Screen } from '../useHashScreen'
+import { Doodle } from './Doodle'
+import { Signpost } from './Signpost'
+import styles from './Sidebar.module.css'
+
+export function Sidebar({ current }: { current: Screen }) {
+  return (
+    <aside className={styles.sidebar}>
+      <h1 className={styles.title}>
+        Family travel planner <Doodle name="heart" size={16} className={styles.heart} />
+      </h1>
+
+      <nav aria-label="Main">
+        <ul className={styles.signs}>
+          <li>
+            <Signpost href="#plan" label="Plan a trip" current={current === 'plan'} />
+          </li>
+          <li>
+            <Signpost href="#family" label="Family" current={current === 'family'} />
+          </li>
+        </ul>
+      </nav>
+
+      <div className={styles.post} aria-hidden="true" />
+
+      <div className={styles.doodles}>
+        <Doodle name="butterfly" size={26} tilt={-15} className={styles.pink} />
+        <Doodle name="sparkles" size={18} className={styles.gold} />
+        <Doodle name="flower" size={22} className={styles.purple} />
+        <Doodle name="star" size={14} tilt={12} className={styles.gold} />
+      </div>
+    </aside>
+  )
+}

@@ -10,6 +10,7 @@ export default defineConfig({
   },
   server: {
     // wrangler dev runs the Worker on 8787; Vite forwards API calls to it.
-    proxy: { '/api': 'http://localhost:8787' },
+    // '^/api/' (with the slash) so the code file /api.ts isn't forwarded too.
+    proxy: { '^/api/': 'http://localhost:8787' },
   },
 })

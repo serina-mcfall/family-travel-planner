@@ -1,0 +1,90 @@
+/* The shared scrapbook look: paper notes, tape, pins and highlighter tags.
+   Family and Plan components reuse these, so there's one look in one place.
+   Ink text passes on every background here (8.5:1 or more). */
+
+.note {
+  position: relative;
+  padding: 1rem 1.1rem;
+  background: var(--note);
+  border: 1px solid var(--note-edge);
+  border-radius: 4px;
+}
+
+/* Slight tilts: a visual effect only, reading and focus order are unchanged. */
+.tiltLeft {
+  transform: rotate(-1.5deg);
+}
+
+.tiltRight {
+  transform: rotate(1.5deg);
+}
+
+.tape::before {
+  content: '';
+  position: absolute;
+  top: -0.5rem;
+  left: 40%;
+  width: 3.2rem;
+  height: 1rem;
+  background: var(--tape);
+  opacity: 0.85;
+  transform: rotate(-4deg);
+}
+
+.pin::before {
+  content: '';
+  position: absolute;
+  top: -0.45rem;
+  left: 50%;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  background: var(--pin);
+}
+
+.pinkNote {
+  background: var(--hl-pink);
+  border-color: #e9a6c3;
+}
+
+.blueNote {
+  background: var(--hl-blue);
+  border-color: #9dc2e6;
+}
+
+.handHeading {
+  margin: 0 0 0.4rem;
+  font-family: var(--font-hand);
+  font-weight: 700;
+  font-size: 1.6rem;
+  line-height: 1.1;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tag {
+  padding: 0.05rem 0.45rem;
+  border-radius: 3px;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.tagPink {
+  background: var(--hl-pink);
+}
+.tagBlue {
+  background: var(--hl-blue);
+}
+.tagYellow {
+  background: var(--hl-yellow);
+}
+.tagGreen {
+  background: var(--hl-green);
+}

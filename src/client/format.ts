@@ -1,0 +1,20 @@
+// Formatters are made once ("configure once, reuse") and used many times.
+const money = new Intl.NumberFormat('en-NZ', { style: 'currency', currency: 'NZD' })
+
+const longDate = new Intl.DateTimeFormat('en-NZ', {
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+  timeZone: 'UTC', // the date has no time zone, so read and show it as UTC
+})
+
+// "Free" in words, so a free activity never relies on colour or "$0.00".
+export function formatMoney(amount: number): string {
+  return amount === 0 ? 'Free' : money.format(amount)
+}
+
+// "2027-01-04" becomes "Monday, 4 January". Unreadable input is shown as-is.
+export function formatDate(date: string): string {
+  const time = Date.parse(`${date}T00:00:00Z`)
+  return Number.isNaN(time) ? date : longDate.format(time)
+}

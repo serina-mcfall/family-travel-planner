@@ -1,0 +1,4 @@
+.doodle {
+  flex-shrink: 0;
+  pointer-events: none; /* never gets in the way of a click */
+}

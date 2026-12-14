@@ -1,0 +1,103 @@
+.banner {
+  position: relative;
+  min-height: 9rem;
+  padding: 1.25rem 1.5rem;
+  color: var(--dusk); /* passes on all four bands: 5.1:1 or more */
+  overflow: hidden;
+  isolation: isolate; /* keeps the bands behind the text, not behind the page */
+}
+
+/* Four flat sunset bands, painted behind the text. */
+.bands {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: flex;
+  flex-direction: column;
+}
+
+.bands span {
+  flex: 1;
+}
+
+.bands span:nth-child(1) {
+  background: var(--band-1);
+}
+.bands span:nth-child(2) {
+  background: var(--band-2);
+}
+.bands span:nth-child(3) {
+  background: var(--band-3);
+}
+.bands span:nth-child(4) {
+  background: var(--band-4);
+}
+
+.text {
+  max-width: 34rem;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-hand);
+  font-weight: 700;
+  font-size: 2.6rem;
+  line-height: 1.05;
+}
+
+/* The usual focus colour is only 2.7:1 on the lavender band; dusk is 5.1:1. */
+.title:focus-visible {
+  outline-color: var(--dusk);
+}
+
+.subtitle {
+  margin: 0.35rem 0 0;
+  font-weight: 600;
+}
+
+.flightPath {
+  position: absolute;
+  top: 1.1rem;
+  right: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.dashes {
+  width: 5rem;
+  border-top: 2px dashed currentColor;
+}
+
+.butterfly {
+  position: absolute;
+  top: 3.4rem;
+  right: 9rem;
+}
+
+.cloud {
+  position: absolute;
+  right: 5.5rem;
+  bottom: 1.6rem;
+  color: var(--note);
+}
+
+.sun {
+  position: absolute;
+  right: 1.5rem;
+  bottom: 0.9rem;
+  color: var(--note);
+}
+
+/* Narrow screens: keep the title clear of the decorations. */
+@media (max-width: 700px) {
+  .title {
+    font-size: 2.1rem;
+  }
+
+  .flightPath,
+  .butterfly,
+  .cloud {
+    display: none;
+  }
+}

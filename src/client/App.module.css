@@ -1,0 +1,23 @@
+/* Sidebar down the left, content filling the rest of the width. */
+.layout {
+  display: grid;
+  grid-template-columns: 14rem minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.main {
+  min-width: 0;
+}
+
+.placeholder {
+  padding: 1.5rem;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 700px) {
+  .layout {
+    grid-template-columns: 1fr;
+    /* Top bar only as tall as it needs; the content gets the spare height. */
+    grid-template-rows: auto 1fr;
+  }
+}
