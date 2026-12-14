@@ -109,3 +109,13 @@
     display: none;
   }
 }
+
+/* Printing: a plain heading and subtitle with a rule underneath. */
+@media print {
+  .banner {
+    min-height: 0;
+    padding: 0 0 0.75rem;
+    margin-bottom: 1rem;
+    border-bottom: 2px solid #000;
+  }
+}

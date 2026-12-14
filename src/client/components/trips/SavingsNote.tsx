@@ -148,7 +148,7 @@ export function SavingsNote({
 
   return (
     <form
-      className={`${notes.note} ${notes.tape} ${styles.savings}`}
+      className={`${notes.note} ${notes.tape} ${styles.savings} no-print`}
       aria-labelledby={headingId}
       onSubmit={handleSubmit}
       noValidate

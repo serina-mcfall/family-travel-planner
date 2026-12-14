@@ -5,7 +5,7 @@ import styles from './Sidebar.module.css'
 
 export function Sidebar({ current }: { current: Screen }) {
   return (
-    <aside className={styles.sidebar}>
+    <aside className={`${styles.sidebar} no-print`}>
       <h1 className={styles.title}>
         Family travel planner <Doodle name="heart" size={16} className={styles.heart} />
       </h1>

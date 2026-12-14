@@ -79,7 +79,7 @@ export function PlanPage({
       <Banner headingId="plan-heading" title={bannerTitle} subtitle={bannerSubtitle} />
 
       <div className={styles.page}>
-        <div className={styles.top}>
+        <div className={`${styles.top} no-print`}>
           {profiles.length === 0 ? (
             <p className={styles.noFamily}>
               Add your family first, so plans can suit everyone. <a href="#family">Go to Family</a>

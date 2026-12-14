@@ -19,6 +19,14 @@
   font-weight: 600;
 }
 
+.topRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
 .backLink {
   font-family: var(--font-hand);
   font-size: 1.4rem;
@@ -262,5 +270,12 @@
 @media (max-width: 40rem) {
   .savingsLayout {
     grid-template-columns: 1fr;
+  }
+}
+
+/* Printing: no extra padding round a saved trip. */
+@media print {
+  .page {
+    padding: 0;
   }
 }

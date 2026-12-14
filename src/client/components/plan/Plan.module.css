@@ -338,3 +338,26 @@ legend {
   color: var(--plum); /* 10.1:1 on paper, underlined so it isn't colour alone */
   font-weight: 600;
 }
+
+/* Printing: one column, days first, then the total and tips. */
+@media print {
+  .page {
+    padding: 0;
+  }
+
+  .resultsGrid {
+    display: block;
+  }
+
+  .days {
+    display: block;
+  }
+
+  .day {
+    margin-bottom: 1rem;
+  }
+
+  .side {
+    position: static;
+  }
+}

@@ -169,3 +169,38 @@ button:disabled {
 .field-error::before {
   content: '! ' / '';
 }
+
+.print-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+/* ---- Printing a plan ----
+   Paper gets a plain, ink-friendly copy: black on white, no tilts, tape or
+   doodles, and nothing you can't use on paper (buttons, forms, map links). */
+@media print {
+  @page {
+    margin: 15mm;
+  }
+
+  .no-print,
+  [aria-hidden='true'] {
+    display: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    color: #000 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    transform: none !important;
+  }
+
+  /* The app moves focus to the heading; its ring shouldn't print. */
+  :focus,
+  :focus-visible {
+    outline: none !important;
+  }
+}

@@ -2,6 +2,7 @@ import { sumCosts } from '../../../shared/costs'
 import { localToday, tripTiming } from '../../../shared/timing'
 import type { SavedTrip } from '../../../shared/types'
 import { DayCard } from '../plan/DayCard'
+import { PrintButton } from '../PrintButton'
 import { TipsNote } from '../plan/TipsNote'
 import { TotalNote } from '../plan/TotalNote'
 import plan from '../plan/Plan.module.css'
@@ -26,10 +27,11 @@ export function TripView({
 
   return (
     <div className={styles.page}>
-      <p>
+      <p className={`${styles.topRow} no-print`}>
         <a href="#trips" className={styles.backLink}>
           ← All trips
         </a>
+        <PrintButton />
       </p>
 
       <h3 className={plan.itineraryTitle}>{trip.itinerary.title}</h3>
@@ -57,7 +59,7 @@ export function TripView({
         </div>
       </div>
 
-      <p className={styles.deleteRow}>
+      <p className={`${styles.deleteRow} no-print`}>
         <button
           type="button"
           id="delete-this-trip"

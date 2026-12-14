@@ -55,7 +55,7 @@ export function DayCard({
               href={mapsUrl(activity.title, destination)}
               target="_blank"
               rel="noopener noreferrer"
-              className={styles.mapsLink}
+              className={`${styles.mapsLink} no-print`}
             >
               <Doodle name="map" size={14} />
               Open in Maps

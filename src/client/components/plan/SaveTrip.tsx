@@ -3,6 +3,7 @@ import type { Itinerary } from '../../../shared/itinerary'
 import type { TripRequest } from '../../../shared/types'
 import { saveTrip } from '../../api'
 import { Doodle } from '../Doodle'
+import { PrintButton } from '../PrintButton'
 import styles from './Plan.module.css'
 
 type Status = 'idle' | 'saving' | 'saved' | 'error'
@@ -47,7 +48,7 @@ export function SaveTrip({
     status === 'saving' ? 'Saving…' : status === 'saved' ? 'Saved ✓' : 'Save this trip'
 
   return (
-    <div className={styles.saveRow}>
+    <div className={`${styles.saveRow} no-print`}>
       <button
         type="button"
         className={`button-primary ${styles.saveButton}`}
@@ -57,6 +58,8 @@ export function SaveTrip({
         {status !== 'saved' && <Doodle name="heart" size={18} />}
         {label}
       </button>
+
+      <PrintButton />
 
       {status === 'saved' && savedId && (
         <a href={`#trips/${savedId}`} className={styles.saveLink}>
