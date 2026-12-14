@@ -104,3 +104,127 @@
   padding: 0.35rem 0.7rem;
   font-size: 0.9rem;
 }
+
+/* ---- Add a dream / Edit ---- */
+.form {
+  max-width: 44rem;
+  margin-bottom: 2.5rem;
+}
+
+.form + .notice,
+.form + .group {
+  margin-top: 0;
+}
+
+.field {
+  margin: 0 0 1.1rem;
+  padding: 0;
+  border: 0;
+}
+
+.field legend {
+  padding: 0;
+  margin-bottom: 0.4rem;
+  font-weight: 600;
+}
+
+.optional,
+.hint {
+  font-weight: 400;
+  color: var(--ink-soft); /* 6.2:1 on note */
+}
+
+.hint {
+  margin: 0;
+}
+
+.hint a {
+  color: var(--plum); /* 11.0:1 on note; underlined */
+  font-weight: 600;
+}
+
+/* Picture choices: a thumbnail and its word, like flicking through postcards.
+   The real radio button stays visible, so the choice never relies on colour. */
+.pictures {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+  gap: 0.6rem;
+}
+
+.pictureChoice {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0.35rem;
+  font-weight: 400;
+  border: 2px solid var(--field-border); /* 4.1:1 on note, like the text boxes */
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+/* The chosen picture gets a thick plum frame as well as its filled radio. */
+.pictureChoice:has(input:checked) {
+  border: 3px solid var(--plum); /* 11.0:1 on note */
+  padding: calc(0.35rem - 1px);
+  font-weight: 600;
+}
+
+/* The radio itself is tiny, so show focus around the whole choice. */
+.pictureChoice:has(input:focus-visible) {
+  outline: 3px solid var(--focus); /* 7.6:1 on note */
+  outline-offset: 2px;
+}
+
+.pictureChoice input:focus-visible {
+  outline: none;
+}
+
+.thumb {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 3px;
+}
+
+.pictureWord {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.pictureWord input,
+.choice input {
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: 0;
+  accent-color: var(--plum);
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.25rem;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.pictureWord input[aria-invalid='true'],
+.choice input[aria-invalid='true'] {
+  outline: 2px solid var(--error);
+  outline-offset: 2px;
+}
+
+.formButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
