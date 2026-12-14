@@ -1,0 +1,264 @@
+/* Every colour here comes from global.css and is already measured:
+   ink 12.9:1 and ink-soft 6.2:1 on note; ink on pink box 11.4:1. */
+
+.page {
+  padding: 1.5rem;
+}
+
+.noFamily {
+  max-width: 36rem;
+  padding: 0.9rem 1.1rem;
+  background: var(--note);
+  border: 1px solid var(--note-edge);
+  border-radius: 4px;
+}
+
+.noFamily a {
+  color: var(--plum); /* 11.0:1, underlined so it isn't colour alone */
+  font-weight: 600;
+}
+
+/* ---- Trip form ---- */
+.form {
+  max-width: 40rem;
+}
+
+.field {
+  margin: 0 0 1rem;
+  padding: 0;
+  border: none;
+}
+
+.dates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+}
+
+.dates .field {
+  flex: 1 1 12rem;
+}
+
+.hint,
+.optional,
+.theme,
+.time {
+  color: var(--ink-soft);
+}
+
+.hint {
+  margin: -0.5rem 0 1rem;
+}
+
+.optional {
+  font-weight: 400;
+}
+
+legend {
+  padding: 0;
+  margin-bottom: 0.4rem;
+  font-weight: 600;
+}
+
+.choices {
+  display: grid;
+  gap: 0.35rem;
+}
+
+/* The whole label is clickable, so the target is big. */
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.choice input {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--plum);
+}
+
+.choice input[aria-invalid='true'] {
+  outline: 2px solid var(--error);
+  outline-offset: 2px;
+}
+
+/* ---- Paper plane loader ---- */
+.loader {
+  max-width: 40rem;
+  margin-top: 1.5rem;
+}
+
+.flight {
+  position: relative;
+  height: 2rem;
+  color: var(--plum);
+}
+
+.path {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  border-top: 2px dashed var(--sidebar-edge);
+}
+
+.plane {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+/* Movement only when the person's settings allow it. */
+@media (prefers-reduced-motion: no-preference) {
+  .plane {
+    animation: drift 3.5s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes drift {
+  from {
+    left: 0;
+  }
+  to {
+    left: calc(100% - 1.75rem);
+  }
+}
+
+.loaderText {
+  margin: 0.4rem 0 0;
+  font-family: var(--font-hand);
+  font-size: 1.5rem;
+  color: var(--plum);
+}
+
+/* ---- Results ---- */
+.results {
+  margin-top: 2rem;
+}
+
+.itineraryTitle {
+  margin: 0 0 0.4rem;
+  font-family: var(--font-hand);
+  font-size: 2.2rem;
+  line-height: 1.1;
+  color: var(--plum);
+}
+
+.summary {
+  max-width: 48rem;
+  margin: 0 0 1.5rem;
+}
+
+.resultsGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(14rem, 18rem);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.days {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.side {
+  display: grid;
+  gap: 1.5rem;
+  position: sticky;
+  top: 1rem;
+}
+
+.day .theme {
+  margin: -0.2rem 0 0.75rem;
+}
+
+.heart {
+  color: #c0577f;
+  vertical-align: middle;
+}
+
+.activities {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.activity {
+  padding: 0.75rem 0;
+  border-top: 1px dashed var(--note-edge);
+}
+
+.activity p {
+  margin: 0.25rem 0;
+}
+
+.activityHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.75rem;
+}
+
+.time {
+  min-width: 3.2rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.cost {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.familyNotes {
+  padding: 0.5rem 0.75rem;
+  background: var(--pink-box);
+  border-radius: 4px;
+}
+
+.dayTotal {
+  margin: 0;
+  padding-top: 0.75rem;
+  border-top: 2px dashed var(--note-edge);
+  text-align: right;
+  font-weight: 700;
+}
+
+.total {
+  text-align: center;
+}
+
+.totalAmount {
+  margin: 0;
+  font-size: 1.8rem;
+  font-weight: 700;
+}
+
+.totalNote {
+  margin: 0.3rem 0 0;
+  font-size: 0.9rem;
+}
+
+.tips {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+.tips li + li {
+  margin-top: 0.35rem;
+}
+
+/* Narrow screens: the sticky notes move below the days. */
+@media (max-width: 900px) {
+  .resultsGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .side {
+    position: static;
+  }
+}

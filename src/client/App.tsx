@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Profile } from '../shared/types'
 import { getProfiles } from './api'
-import { Banner } from './components/Banner'
 import { FamilyPage } from './components/family/FamilyPage'
+import { PlanPage } from './components/plan/PlanPage'
 import { LiveRegion } from './components/LiveRegion'
 import { Sidebar } from './components/Sidebar'
 import { useHashScreen } from './useHashScreen'
@@ -44,17 +44,15 @@ export function App() {
     <div className={styles.layout}>
       <Sidebar current={screen} />
 
+      {/* Both screens stay drawn and the other one is hidden, so a finished
+          plan (which cost money) and ticked travellers survive a visit to Family. */}
       <main className={styles.main}>
-        {screen === 'plan' ? (
-          <section aria-labelledby="plan-heading">
-            <Banner headingId="plan-heading" title="Plan a trip" />
-            <p className={styles.placeholder}>
-              The trip form arrives in Task 4. ({profiles.length} people saved.)
-            </p>
-          </section>
-        ) : (
+        <div hidden={screen !== 'plan'}>
+          <PlanPage profiles={profiles} announce={announce} />
+        </div>
+        <div hidden={screen !== 'family'}>
           <FamilyPage profiles={profiles} onSaved={setProfiles} announce={announce} />
-        )}
+        </div>
       </main>
 
       <LiveRegion message={message} />
