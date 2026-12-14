@@ -60,6 +60,35 @@ export interface TripSummary {
   savedAt: string
 }
 
+// The eight paintings a dream can use. `as const` keeps the exact words,
+// so `Picture` is the union 'mountains' | 'beach' | ... and nothing else.
+export const PICTURES = [
+  'mountains',
+  'beach',
+  'city',
+  'forest',
+  'castle',
+  'wildlife',
+  'theme-park',
+  'anywhere',
+] as const
+export type Picture = (typeof PICTURES)[number]
+
+// What someone fills in for a dream place.
+export interface DreamInput {
+  place: string
+  why: string
+  picture: Picture
+  dreamerIds: string[]
+}
+
+// A saved dream. wentOn is null while it's still a dream.
+export interface Dream extends DreamInput {
+  id: string
+  createdAt: string // ISO timestamp
+  wentOn: string | null // YYYY-MM-DD
+}
+
 // Either the checked value, or one message per field name
 export type ValidationResult<T> =
   | { ok: true; value: T }
