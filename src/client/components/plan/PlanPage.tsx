@@ -123,6 +123,7 @@ export function PlanPage({
               <div className={styles.days}>
                 {itinerary.days.map((day, index) => (
                   <DayCard
+                    destination={plannedTrip?.destination ?? ''}
                     key={`${index}-${day.date}`}
                     day={day}
                     total={totals.dayTotals[index] ?? 0}

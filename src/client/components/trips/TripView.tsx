@@ -43,7 +43,12 @@ export function TripView({
       <div className={plan.resultsGrid}>
         <div className={plan.days}>
           {trip.itinerary.days.map((day, index) => (
-            <DayCard key={`${index}-${day.date}`} day={day} total={dayTotals[index] ?? 0} />
+            <DayCard
+              key={`${index}-${day.date}`}
+              day={day}
+              total={dayTotals[index] ?? 0}
+              destination={trip.destination}
+            />
           ))}
         </div>
         <div className={plan.side}>

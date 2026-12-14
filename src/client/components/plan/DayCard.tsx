@@ -4,9 +4,24 @@ import { Doodle } from '../Doodle'
 import notes from '../notes.module.css'
 import styles from './Plan.module.css'
 
+// A Google Maps search for one activity. This link format opens the Maps app
+// on phones and the website elsewhere. URLSearchParams encodes the text safely.
+function mapsUrl(place: string, destination: string): string {
+  const query = new URLSearchParams({ api: '1', query: `${place}, ${destination}` })
+  return `https://www.google.com/maps/search/?${query}`
+}
+
 // One day as a taped journal note. Everything from Claude is plain {text},
 // which React always treats as text, never as HTML.
-export function DayCard({ day, total }: { day: Day; total: number }) {
+export function DayCard({
+  day,
+  total,
+  destination,
+}: {
+  day: Day
+  total: number
+  destination: string
+}) {
   return (
     <article className={`${notes.note} ${notes.tape} ${styles.day}`}>
       <h4 className={notes.handHeading}>
@@ -35,6 +50,17 @@ export function DayCard({ day, total }: { day: Day; total: number }) {
                 {activity.familyNotes}
               </p>
             )}
+            {/* noreferrer: Google isn't told which page the click came from. */}
+            <a
+              href={mapsUrl(activity.title, destination)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.mapsLink}
+            >
+              <Doodle name="map" size={14} />
+              Open in Maps
+              <span className="visually-hidden">: {activity.title} (opens in a new tab)</span>
+            </a>
           </li>
         ))}
       </ol>

@@ -220,6 +220,16 @@ legend {
   border-radius: 4px;
 }
 
+.mapsLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-top: 0.4rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--plum); /* 11.0:1 on note; underlined, so it never relies on colour */
+}
+
 .dayTotal {
   margin: 0;
   padding-top: 0.75rem;
