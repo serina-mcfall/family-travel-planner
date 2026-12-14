@@ -1,16 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Profile } from '../shared/types'
 import { getProfiles } from './api'
-import { Banner } from './components/Banner'
 import { FamilyPage } from './components/family/FamilyPage'
 import { PlanPage } from './components/plan/PlanPage'
 import { LiveRegion } from './components/LiveRegion'
 import { Sidebar } from './components/Sidebar'
+import { TripsPage } from './components/trips/TripsPage'
 import { useHashRoute } from './useHashScreen'
 import styles from './App.module.css'
 
 export function App() {
-  const { screen } = useHashRoute()
+  const { screen, tripId } = useHashRoute()
 
   // Shared state lives here because both screens need it ("lifting state up").
   const [profiles, setProfiles] = useState<Profile[]>([])
@@ -55,10 +55,7 @@ export function App() {
           <FamilyPage profiles={profiles} onSaved={setProfiles} announce={announce} />
         </div>
         <div hidden={screen !== 'trips'}>
-          {/* Placeholder until Task 6 builds the Saved trips screen. */}
-          <section aria-labelledby="trips-heading">
-            <Banner headingId="trips-heading" title="Our trips" />
-          </section>
+          <TripsPage active={screen === 'trips'} tripId={tripId} announce={announce} />
         </div>
       </main>
 
