@@ -1,10 +1,12 @@
 import { ItinerarySchema, type Itinerary } from '../shared/itinerary'
-import type {
-  BudgetLevel,
-  Profile,
-  TripRequest,
-  TripSavings,
-  ValidationResult,
+import {
+  PICTURES,
+  type BudgetLevel,
+  type DreamInput,
+  type Profile,
+  type TripRequest,
+  type TripSavings,
+  type ValidationResult,
 } from '../shared/types'
 
 const MAX_TRIP_DAYS = 14
@@ -218,4 +220,57 @@ export function validateSavings(input: unknown): ValidationResult<TripSavings> {
   }
 
   return Object.keys(errors).length > 0 ? { ok: false, errors } : { ok: true, value }
+}
+
+// ---------- Dream places ----------
+
+const MAX_PLACE = 80
+const MAX_WHY = 200
+const MAX_DREAMERS = 20
+const MAX_ID = 40
+const WENT_ON_MESSAGE = 'Please send a real date, like 2026-12-15.'
+
+// Checks a dream from the page. Every problem is reported at once,
+// keyed by field, so each message can sit beside its box.
+export function validateDream(input: unknown): ValidationResult<DreamInput> {
+  if (!isRecord(input)) return { ok: false, errors: { form: 'The dream was missing.' } }
+  const errors: Record<string, string> = {}
+
+  const place = typeof input.place === 'string' ? input.place.trim() : ''
+  if (place === '') errors.place = 'Please enter a place, like Queenstown.'
+  else if (place.length > MAX_PLACE) errors.place = 'Please keep the place to 80 characters or fewer.'
+
+  // Missing means "no reason given"; anything that isn't text is a problem.
+  const why = input.why === undefined ? '' : typeof input.why === 'string' ? input.why.trim() : null
+  if (why === null || why.length > MAX_WHY) {
+    errors.why = 'Please keep this to 200 characters or fewer.'
+  }
+
+  const picture = PICTURES.find((name) => name === input.picture)
+  if (!picture) errors.picture = 'Please choose a picture.'
+
+  const ids: unknown = input.dreamerIds === undefined ? [] : input.dreamerIds
+  const idsOk =
+    Array.isArray(ids) &&
+    ids.length <= MAX_DREAMERS &&
+    ids.every((id) => typeof id === 'string' && id.length >= 1 && id.length <= MAX_ID)
+  if (!idsOk) errors.dreamerIds = 'Please choose people from your Family list.'
+
+  // The extra checks also tell TypeScript the values are now safe to use.
+  if (Object.keys(errors).length > 0 || !picture || why === null || !idsOk) {
+    return { ok: false, errors }
+  }
+  // A Set keeps the first of each id, in order.
+  return { ok: true, value: { place, why, picture, dreamerIds: [...new Set(ids as string[])] } }
+}
+
+// Checks the "We went!" date: a real YYYY-MM-DD, or null to move a dream back.
+export function validateWentOn(input: unknown): ValidationResult<string | null> {
+  if (!isRecord(input) || !('wentOn' in input)) {
+    return { ok: false, errors: { wentOn: WENT_ON_MESSAGE } }
+  }
+  if (input.wentOn === null) return { ok: true, value: null }
+  return parseDate(input.wentOn) === null
+    ? { ok: false, errors: { wentOn: WENT_ON_MESSAGE } }
+    : { ok: true, value: input.wentOn as string }
 }

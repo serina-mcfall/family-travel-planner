@@ -1,9 +1,11 @@
 import { describe, it, expect } from 'vitest'
 import {
+  validateDream,
   validateProfiles,
   validateSavedTrip,
   validateSavings,
   validateTripRequest,
+  validateWentOn,
 } from './validate'
 
 const knownIds = ['p_a', 'p_b']
@@ -243,5 +245,130 @@ describe('validateSavings', () => {
 
   it('rejects a body that is not an object', () => {
     expect(savingsErrors(null)).toEqual(['form'])
+  })
+})
+
+describe('validateDream', () => {
+  const good = {
+    place: 'Queenstown',
+    why: 'See real snow',
+    picture: 'mountains',
+    dreamerIds: ['p_a', 'p_b'],
+  }
+
+  it('accepts a full dream', () => {
+    expect(validateDream(good)).toEqual({ ok: true, value: good })
+  })
+
+  it('trims the place and why', () => {
+    const result = validateDream({ ...good, place: '  Queenstown ', why: ' See real snow  ' })
+    expect(result).toEqual({ ok: true, value: good })
+  })
+
+  it('treats a missing why and dreamers as empty', () => {
+    expect(validateDream({ place: 'Rome', picture: 'city' })).toEqual({
+      ok: true,
+      value: { place: 'Rome', why: '', picture: 'city', dreamerIds: [] },
+    })
+  })
+
+  it('removes duplicate dreamers', () => {
+    const result = validateDream({ ...good, dreamerIds: ['p_a', 'p_a', 'p_b'] })
+    expect(result.ok && result.value.dreamerIds).toEqual(['p_a', 'p_b'])
+  })
+
+  it('needs a place', () => {
+    expect(validateDream({ ...good, place: '   ' })).toEqual({
+      ok: false,
+      errors: { place: 'Please enter a place, like Queenstown.' },
+    })
+  })
+
+  it('allows 80 characters of place but not 81', () => {
+    expect(validateDream({ ...good, place: 'a'.repeat(80) }).ok).toBe(true)
+    expect(validateDream({ ...good, place: 'a'.repeat(81) })).toEqual({
+      ok: false,
+      errors: { place: 'Please keep the place to 80 characters or fewer.' },
+    })
+  })
+
+  it('allows 200 characters of why but not 201', () => {
+    expect(validateDream({ ...good, why: 'a'.repeat(200) }).ok).toBe(true)
+    expect(validateDream({ ...good, why: 'a'.repeat(201) })).toEqual({
+      ok: false,
+      errors: { why: 'Please keep this to 200 characters or fewer.' },
+    })
+  })
+
+  it('needs one of the eight pictures', () => {
+    for (const picture of ['volcano', '', undefined, 3]) {
+      expect(validateDream({ ...good, picture })).toEqual({
+        ok: false,
+        errors: { picture: 'Please choose a picture.' },
+      })
+    }
+  })
+
+  it('rejects dreamers that are not a short list of ids', () => {
+    const bad = [
+      'p_a',
+      ['p_a', 7],
+      ['p_a', ''],
+      ['x'.repeat(41)],
+      Array.from({ length: 21 }, (_, i) => `p_${i}`),
+    ]
+    for (const dreamerIds of bad) {
+      expect(validateDream({ ...good, dreamerIds })).toEqual({
+        ok: false,
+        errors: { dreamerIds: 'Please choose people from your Family list.' },
+      })
+    }
+  })
+
+  it('allows 20 dreamers with 40-character ids', () => {
+    const dreamerIds = Array.from({ length: 20 }, (_, i) => `${i}`.padStart(40, 'p'))
+    expect(validateDream({ ...good, dreamerIds }).ok).toBe(true)
+  })
+
+  it('reports every problem at once', () => {
+    const result = validateDream({ place: '', picture: 'nope', dreamerIds: 'p_a' })
+    expect(result.ok === false && Object.keys(result.errors).sort()).toEqual([
+      'dreamerIds',
+      'picture',
+      'place',
+    ])
+  })
+
+  it('rejects a body that is not an object', () => {
+    for (const input of [null, 'Queenstown', [good]]) {
+      expect(validateDream(input)).toEqual({
+        ok: false,
+        errors: { form: 'The dream was missing.' },
+      })
+    }
+  })
+})
+
+describe('validateWentOn', () => {
+  const message = 'Please send a real date, like 2026-12-15.'
+
+  it('accepts a real date', () => {
+    expect(validateWentOn({ wentOn: '2026-12-15' })).toEqual({ ok: true, value: '2026-12-15' })
+  })
+
+  it('accepts null, which moves a dream back', () => {
+    expect(validateWentOn({ wentOn: null })).toEqual({ ok: true, value: null })
+  })
+
+  it('rejects impossible dates and wrong shapes', () => {
+    for (const wentOn of ['2026-02-30', '15/12/2026', '2026-12-5', '', 20261215]) {
+      expect(validateWentOn({ wentOn })).toEqual({ ok: false, errors: { wentOn: message } })
+    }
+  })
+
+  it('rejects a missing date or a body that is not an object', () => {
+    for (const input of [{}, null, 'x']) {
+      expect(validateWentOn(input)).toEqual({ ok: false, errors: { wentOn: message } })
+    }
   })
 })
