@@ -1,15 +1,28 @@
 import { sumCosts } from '../../../shared/costs'
+import { localToday, tripTiming } from '../../../shared/timing'
 import type { SavedTrip } from '../../../shared/types'
 import { DayCard } from '../plan/DayCard'
 import { TipsNote } from '../plan/TipsNote'
 import { TotalNote } from '../plan/TotalNote'
 import plan from '../plan/Plan.module.css'
+import { SavingsNote } from './SavingsNote'
 import styles from './Trips.module.css'
 
 // One saved trip, opened. Reuses the same day cards and sticky notes as
 // the Plan screen, so a saved trip looks exactly as it did when planned.
-export function TripView({ trip, onDelete }: { trip: SavedTrip; onDelete: () => void }) {
+export function TripView({
+  trip,
+  onDelete,
+  announce,
+}: {
+  trip: SavedTrip
+  onDelete: () => void
+  announce: (message: string) => void
+}) {
   const { dayTotals, tripTotal } = sumCosts(trip.itinerary)
+  // Saving only makes sense before the trip starts.
+  const timing = tripTiming(trip.startDate, trip.endDate, localToday())
+  const canSave = timing.group === 'upcoming' && timing.label !== 'now'
 
   return (
     <div className={styles.page}>
@@ -21,6 +34,11 @@ export function TripView({ trip, onDelete }: { trip: SavedTrip; onDelete: () => 
 
       <h3 className={plan.itineraryTitle}>{trip.itinerary.title}</h3>
       <p className={plan.summary}>{trip.itinerary.summary}</p>
+
+      {canSave && (
+        // A new key for each trip starts the note fresh from that trip's amounts.
+        <SavingsNote key={trip.id} trip={trip} tripTotal={tripTotal} announce={announce} />
+      )}
 
       <div className={plan.resultsGrid}>
         <div className={plan.days}>

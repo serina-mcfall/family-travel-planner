@@ -162,6 +162,7 @@ export function TripsPage({
             {errorMessage && <div className={styles.page}>{errorMessage}</div>}
             <TripView
               trip={trip}
+              announce={announce}
               onDelete={() =>
                 setPendingDelete({ id: trip.id, destination: trip.destination, from: 'trip' })
               }

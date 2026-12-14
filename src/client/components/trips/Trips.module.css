@@ -124,3 +124,143 @@
 .deleteRow {
   margin: 2rem 0 0;
 }
+
+/* ---- Saving for this trip ---- */
+.savings {
+  max-width: 46rem;
+  margin: 0 0 2rem;
+  padding: 1.2rem 1.4rem;
+}
+
+/* Boxes on the left, jar and figures on the right; stacked on phones. */
+.savingsLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.savingsLine {
+  margin: 0 0 0.75rem;
+}
+
+.savingsField {
+  margin-bottom: 0.9rem;
+}
+
+/* A "$" sits inside the box's left edge. */
+.dollarBox {
+  position: relative;
+  max-width: 12rem;
+}
+
+.dollarBox span {
+  position: absolute;
+  top: 50%;
+  left: 0.7rem;
+  transform: translateY(-50%);
+  color: var(--ink-soft); /* 6.2:1 on note */
+  font-weight: 600;
+}
+
+.dollarBox input {
+  padding-left: 1.6rem;
+}
+
+.progress {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  text-align: center;
+}
+
+.progress ul {
+  justify-content: center;
+}
+
+.savingsDone {
+  margin: 0;
+  font-family: var(--font-hand);
+  font-weight: 700;
+  font-size: 1.6rem;
+  color: var(--plum); /* 11.0:1 on note */
+}
+
+.savingsSave {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.savingsSave p {
+  margin: 0;
+}
+
+.savedNote {
+  font-weight: 600;
+  color: var(--ink-soft); /* 6.2:1 on note */
+}
+
+/* ---- The jar (decorative, so no minimum applies; measured anyway) ---- */
+.jar {
+  display: block;
+  margin-bottom: 0.5rem;
+}
+
+.jarGlass {
+  fill: #eef6f7;
+}
+
+.jarOutline {
+  fill: none;
+  stroke: var(--wood-post); /* 5.3:1 on note */
+  stroke-width: 3;
+}
+
+.jarShine {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 4;
+  stroke-linecap: round;
+  opacity: 0.8;
+}
+
+.jarLid {
+  fill: var(--wood);
+  stroke: var(--wood-post);
+  stroke-width: 3;
+}
+
+.coinBed {
+  fill: #b87d1c; /* 3.2:1 on the glass, so the coin line shows */
+}
+
+.coin {
+  fill: #f6c85f;
+  stroke: #7a5210; /* 4.4:1 on a coin */
+  stroke-width: 1;
+}
+
+/* Coins rise as the amount changes, and pour in when the note first shows.
+   Only for people who haven't asked for less movement. */
+@media (prefers-reduced-motion: no-preference) {
+  .jarFill {
+    transition: transform 0.6s ease-out;
+    animation: jarFillUp 0.9s ease-out;
+  }
+}
+
+@keyframes jarFillUp {
+  from {
+    transform: translateY(100px);
+  }
+}
+
+@media (max-width: 40rem) {
+  .savingsLayout {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,5 +1,5 @@
 import type { Itinerary } from '../shared/itinerary'
-import type { Profile, SavedTrip, TripRequest, TripSummary } from '../shared/types'
+import type { Profile, SavedTrip, TripRequest, TripSavings, TripSummary } from '../shared/types'
 
 // `import type` disappears when built, so Zod never ends up in the browser.
 
@@ -111,5 +111,31 @@ export async function deleteTrip(id: string): Promise<boolean> {
     return response.status === 204
   } catch {
     return false
+  }
+}
+
+// ---------- Savings planner ----------
+
+const SAVINGS_FAILED = "Couldn't save the savings plan. Please try again."
+
+// Never throws: the saved amounts, errors to show beside the boxes, or a message.
+export async function saveSavings(
+  id: string,
+  savings: TripSavings,
+): Promise<
+  { ok: true; savings: TripSavings } | { ok: false; errors?: Errors; message?: string }
+> {
+  try {
+    const response = await fetch(`/api/trips/${encodeURIComponent(id)}/savings`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(savings),
+    })
+    const body = await response.json().catch(() => ({}))
+    if (response.ok && body.savings) return { ok: true, savings: body.savings }
+    if (response.status === 400 && body.errors) return { ok: false, errors: body.errors }
+    return { ok: false, message: body.error ?? SAVINGS_FAILED }
+  } catch {
+    return { ok: false, message: SAVINGS_FAILED }
   }
 }

@@ -1,6 +1,13 @@
 // Formatters are made once ("configure once, reuse") and used many times.
 const money = new Intl.NumberFormat('en-NZ', { style: 'currency', currency: 'NZD' })
 
+// Whole dollars for the savings planner: "$1,675", and "$0" stays "$0".
+const dollars = new Intl.NumberFormat('en-NZ', {
+  style: 'currency',
+  currency: 'NZD',
+  maximumFractionDigits: 0,
+})
+
 const longDate = new Intl.DateTimeFormat('en-NZ', {
   weekday: 'long',
   day: 'numeric',
@@ -11,6 +18,10 @@ const longDate = new Intl.DateTimeFormat('en-NZ', {
 // "Free" in words, so a free activity never relies on colour or "$0.00".
 export function formatMoney(amount: number): string {
   return amount === 0 ? 'Free' : money.format(amount)
+}
+
+export function formatDollars(amount: number): string {
+  return dollars.format(amount)
 }
 
 // "2027-01-04" becomes "Monday, 4 January". Unreadable input is shown as-is.
