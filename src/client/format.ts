@@ -18,3 +18,10 @@ export function formatDate(date: string): string {
   const time = Date.parse(`${date}T00:00:00Z`)
   return Number.isNaN(time) ? date : longDate.format(time)
 }
+
+// A one-day trip shows its date once, not "Monday, 4 January to Monday, 4 January".
+export function formatDateRange(startDate: string, endDate: string): string {
+  return startDate === endDate
+    ? formatDate(startDate)
+    : `${formatDate(startDate)} to ${formatDate(endDate)}`
+}

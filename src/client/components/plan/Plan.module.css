@@ -302,3 +302,29 @@ legend {
     max-width: 40rem;
   }
 }
+
+/* ---- Save this trip ---- */
+.saveRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin: 0 0 1.5rem;
+}
+
+.saveButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+/* Saving or saved: looks finished, but keeps focus (aria-disabled, not disabled). */
+.saveButton[aria-disabled='true'] {
+  cursor: default;
+  background: var(--plum);
+}
+
+.saveLink {
+  color: var(--plum); /* 10.1:1 on paper, underlined so it isn't colour alone */
+  font-weight: 600;
+}

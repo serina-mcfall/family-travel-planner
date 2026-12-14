@@ -3,11 +3,12 @@ import { sumCosts } from '../../../shared/costs'
 import type { Itinerary } from '../../../shared/itinerary'
 import type { Profile, TripRequest } from '../../../shared/types'
 import { requestPlan } from '../../api'
-import { formatDate } from '../../format'
+import { formatDateRange } from '../../format'
 import { Banner } from '../Banner'
 import { DayCard } from './DayCard'
 import { HowItWorks } from './HowItWorks'
 import { PlaneLoader } from './PlaneLoader'
+import { SaveTrip } from './SaveTrip'
 import { TipsNote } from './TipsNote'
 import { TotalNote } from './TotalNote'
 import { TripForm } from './TripForm'
@@ -28,6 +29,8 @@ export function PlanPage({
   const [plannedTrip, setPlannedTrip] = useState<TripRequest | null>(null)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [message, setMessage] = useState('')
+  // Counts finished plans, so each new plan gets a fresh Save button.
+  const [planNumber, setPlanNumber] = useState(0)
 
   // When a plan arrives, move focus to its title once React has drawn it.
   useEffect(() => {
@@ -45,6 +48,7 @@ export function PlanPage({
     if (result.ok) {
       setItinerary(result.itinerary)
       setPlannedTrip(trip)
+      setPlanNumber((n) => n + 1)
       setStatus('done')
       announce('Your plan is ready.')
     } else if (result.errors) {
@@ -65,7 +69,7 @@ export function PlanPage({
   const bannerTitle = status === 'done' && plannedTrip ? plannedTrip.destination : 'Plan a trip'
   const bannerSubtitle =
     status === 'done' && plannedTrip
-      ? `${formatDate(plannedTrip.startDate)} to ${formatDate(plannedTrip.endDate)} · ${travellerCount} ${travellerCount === 1 ? 'traveller' : 'travellers'}`
+      ? `${formatDateRange(plannedTrip.startDate, plannedTrip.endDate)} · ${travellerCount} ${travellerCount === 1 ? 'traveller' : 'travellers'}`
       : undefined
 
   return (
@@ -103,6 +107,14 @@ export function PlanPage({
               {itinerary.title}
             </h3>
             <p className={styles.summary}>{itinerary.summary}</p>
+            {plannedTrip && (
+              <SaveTrip
+                key={planNumber}
+                trip={plannedTrip}
+                itinerary={itinerary}
+                announce={announce}
+              />
+            )}
 
             <div className={styles.resultsGrid}>
               <div className={styles.days}>
