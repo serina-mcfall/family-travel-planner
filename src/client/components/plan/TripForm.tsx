@@ -19,17 +19,27 @@ function firstInputId(key: string, profiles: Profile[]): string | undefined {
   return `trip-${key}`
 }
 
+// A head start from a dream place. `key` goes up each time, so the same
+// dream chosen twice still fills the form again.
+export interface PlanDraft {
+  destination: string
+  travellerIds: string[]
+  key: number
+}
+
 // The Worker checks everything; this form shows what it says, beside each field.
 export function TripForm({
   profiles,
   onSubmit,
   errors,
   busy,
+  draft,
 }: {
   profiles: Profile[]
   onSubmit: (trip: TripRequest) => void
   errors: Record<string, string>
   busy: boolean
+  draft: PlanDraft | null
 }) {
   const [destination, setDestination] = useState('')
   const [startDate, setStartDate] = useState('')
@@ -37,6 +47,13 @@ export function TripForm({
   const [ticked, setTicked] = useState<string[]>([])
   const [budgetLevel, setBudgetLevel] = useState<BudgetLevel>('mid')
   const [notesText, setNotesText] = useState('')
+
+  // A new draft fills in where and who; dates, budget and notes stay as they were.
+  useEffect(() => {
+    if (!draft) return
+    setDestination(draft.destination)
+    setTicked(draft.travellerIds)
+  }, [draft])
 
   // Only count ticks for people who still exist, if the family changed.
   const travellerIds = ticked.filter((id) => profiles.some((p) => p.id === id))

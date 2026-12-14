@@ -11,7 +11,7 @@ import { PlaneLoader } from './PlaneLoader'
 import { SaveTrip } from './SaveTrip'
 import { TipsNote } from './TipsNote'
 import { TotalNote } from './TotalNote'
-import { TripForm } from './TripForm'
+import { TripForm, type PlanDraft } from './TripForm'
 import styles from './Plan.module.css'
 
 // One status value instead of several true/false flags that could disagree.
@@ -20,9 +20,11 @@ type Status = 'idle' | 'planning' | 'done' | 'error'
 export function PlanPage({
   profiles,
   announce,
+  draft,
 }: {
   profiles: Profile[]
   announce: (message: string) => void
+  draft: PlanDraft | null
 }) {
   const [status, setStatus] = useState<Status>('idle')
   const [itinerary, setItinerary] = useState<Itinerary | null>(null)
@@ -88,6 +90,7 @@ export function PlanPage({
               onSubmit={handleSubmit}
               errors={errors}
               busy={status === 'planning'}
+              draft={draft}
             />
           )}
           <HowItWorks />

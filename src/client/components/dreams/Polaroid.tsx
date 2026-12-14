@@ -16,9 +16,11 @@ export function Polaroid({
   onEdit,
   onDelete,
   onMoveBack,
+  problem,
 }: {
   dream: Dream
   names: string[]
+  problem?: string // a failed tick, move back or delete, shown by its buttons
   onPlan: (dream: Dream) => void
   onWent: (dream: Dream) => void
   onEdit: (dream: Dream) => void
@@ -84,6 +86,7 @@ export function Polaroid({
           Delete{place}
         </button>
       </div>
+      {problem && <p className="field-error">{problem}</p>}
     </li>
   )
 }

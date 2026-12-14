@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import type { Profile } from '../shared/types'
+import type { Dream, Profile } from '../shared/types'
 import { getProfiles } from './api'
 import { DreamsPage } from './components/dreams/DreamsPage'
 import { FamilyPage } from './components/family/FamilyPage'
 import { PlanPage } from './components/plan/PlanPage'
+import type { PlanDraft } from './components/plan/TripForm'
 import { LiveRegion } from './components/LiveRegion'
 import { Sidebar } from './components/Sidebar'
 import { TripsPage } from './components/trips/TripsPage'
@@ -16,6 +17,10 @@ export function App() {
   // Shared state lives here because both screens need it ("lifting state up").
   const [profiles, setProfiles] = useState<Profile[]>([])
   const [message, setMessage] = useState('')
+  const [planDraft, setPlanDraft] = useState<PlanDraft | null>(null)
+  const draftCount = useRef(0)
+  // Where focus goes after the next screen change, instead of the heading.
+  const focusAfterSwitch = useRef<string | null>(null)
 
   // Clearing first means the same message ("Saved Mia.") is announced again
   // if it happens twice in a row.
@@ -35,12 +40,33 @@ export function App() {
   // focus should only move when someone asked to change screen. Comparing
   // with the previous screen (not a "first run" flag) stays correct even
   // when React's StrictMode runs effects twice in development.
+  // "Plan this trip" asks for the start date instead. That's decided here,
+  // not in TripForm: a child's effects run before its parent's, so the
+  // heading would otherwise win.
   const previousScreen = useRef(screen)
   useEffect(() => {
     if (previousScreen.current === screen) return
     previousScreen.current = screen
-    document.getElementById(`${screen}-heading`)?.focus()
+    const asked = focusAfterSwitch.current
+    focusAfterSwitch.current = null
+    // Fall back to the heading if the asked-for field isn't there (no Family yet).
+    const target =
+      (asked && document.getElementById(asked)) || document.getElementById(`${screen}-heading`)
+    target?.focus()
   }, [screen])
+
+  // A dream becomes a plan: fill in where and who, then go to the Plan screen.
+  function planFromDream(dream: Dream) {
+    draftCount.current += 1
+    setPlanDraft({
+      destination: dream.place,
+      travellerIds: dream.dreamerIds.filter((id) => profiles.some((p) => p.id === id)),
+      key: draftCount.current,
+    })
+    focusAfterSwitch.current = 'trip-startDate'
+    location.hash = '#plan'
+    announce(`Planning ${dream.place}. Add your dates and budget.`)
+  }
 
   return (
     <div className={styles.layout}>
@@ -50,7 +76,7 @@ export function App() {
           plan (which cost money) and ticked travellers survive a visit elsewhere. */}
       <main className={styles.main}>
         <div hidden={screen !== 'plan'}>
-          <PlanPage profiles={profiles} announce={announce} />
+          <PlanPage profiles={profiles} announce={announce} draft={planDraft} />
         </div>
         <div hidden={screen !== 'family'}>
           <FamilyPage profiles={profiles} onSaved={setProfiles} announce={announce} />
@@ -63,7 +89,7 @@ export function App() {
             active={screen === 'dreams'}
             profiles={profiles}
             announce={announce}
-            onPlan={() => {}} // Task 6 starts a plan from a dream
+            onPlan={planFromDream}
           />
         </div>
       </main>

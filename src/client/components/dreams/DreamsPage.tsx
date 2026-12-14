@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import type { Dream, DreamInput, Profile } from '../../../shared/types'
-import { getDreams, saveDream } from '../../api'
+import { localToday } from '../../../shared/timing'
+import { deleteDream, getDreams, saveDream, setWentOn } from '../../api'
 import { Banner } from '../Banner'
+import { DeleteDialog } from '../DeleteDialog'
 import { DreamForm } from './DreamForm'
 import { Polaroid } from './Polaroid'
 import styles from './Dreams.module.css'
@@ -25,6 +27,11 @@ export function DreamsPage({
 }) {
   const [loaded, setLoaded] = useState<Loaded>({ state: 'loading' })
   const [editing, setEditing] = useState<Dream | null>(null)
+  const [pendingDelete, setPendingDelete] = useState<Dream | null>(null)
+  // A failed tick, move back or delete, shown beside that dream's buttons.
+  const [problem, setProblem] = useState<{ id: string; message: string } | null>(null)
+  // Stops a double press sending twice.
+  const [busyId, setBusyId] = useState<string | null>(null)
   // Goes up after each add, so the form starts fresh (a new `key`).
   const [addCount, setAddCount] = useState(0)
   // Focus moves after React has drawn the target (see FamilyPage for why it's state).
@@ -103,8 +110,55 @@ export function DreamsPage({
     setEditing(null)
   }
 
-  // Task 6 gives these real jobs.
-  const notYet = () => {}
+  // "We went!" (today's date here in New Zealand) or "Move back to dreams" (null).
+  async function changeWentOn(dream: Dream, wentOn: string | null) {
+    if (busyId) return
+    setBusyId(dream.id)
+    setProblem(null)
+    const result = await setWentOn(dream.id, wentOn)
+    setBusyId(null)
+    if (!result.ok) {
+      setProblem({ id: dream.id, message: result.message })
+      announce(result.message)
+      return
+    }
+    keep(result.dream)
+    if (editing?.id === dream.id) setEditing(null)
+    if (wentOn) {
+      announce(`We went to ${dream.place}!`)
+      focusOn(`dream-${dream.id}-back`)
+    } else {
+      announce(`Moved ${dream.place} back to dreams.`)
+      focusOn(`dream-${dream.id}-went`)
+    }
+  }
+
+  function cancelDelete() {
+    if (pendingDelete) focusOn(`dream-${pendingDelete.id}-delete`)
+    setPendingDelete(null)
+  }
+
+  async function confirmDelete() {
+    const dream = pendingDelete
+    if (!dream) return
+    setPendingDelete(null)
+    setProblem(null)
+    if (!(await deleteDream(dream.id))) {
+      const message = `Couldn't delete the ${dream.place} dream. Please try again.`
+      setProblem({ id: dream.id, message })
+      announce(message)
+      focusOn(`dream-${dream.id}-delete`)
+      return
+    }
+    setLoaded((previous) =>
+      previous.state === 'ready'
+        ? { state: 'ready', dreams: previous.dreams.filter((d) => d.id !== dream.id) }
+        : previous,
+    )
+    if (editing?.id === dream.id) setEditing(null)
+    announce(`Deleted the ${dream.place} dream.`)
+    focusOn('dreams-heading')
+  }
 
   function polaroids(items: Dream[]) {
     return (
@@ -115,10 +169,11 @@ export function DreamsPage({
             dream={dream}
             names={namesFor(dream)}
             onPlan={onPlan}
-            onWent={notYet}
+            onWent={(d) => changeWentOn(d, localToday())}
             onEdit={startEditing}
-            onDelete={notYet}
-            onMoveBack={notYet}
+            onDelete={setPendingDelete}
+            onMoveBack={(d) => changeWentOn(d, null)}
+            problem={problem?.id === dream.id ? problem.message : undefined}
           />
         ))}
       </ul>
@@ -165,6 +220,14 @@ export function DreamsPage({
           </section>
         )}
       </div>
+
+      <DeleteDialog
+        message={
+          pendingDelete ? `Delete the ${pendingDelete.place} dream? This can't be undone.` : null
+        }
+        onConfirm={confirmDelete}
+        onCancel={cancelDelete}
+      />
     </section>
   )
 }
