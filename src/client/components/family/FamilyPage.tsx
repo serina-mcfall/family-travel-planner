@@ -3,7 +3,7 @@ import type { Profile } from '../../../shared/types'
 import { saveProfiles } from '../../api'
 import { Banner } from '../Banner'
 import { Doodle } from '../Doodle'
-import { DeleteDialog } from './DeleteDialog'
+import { DeleteDialog } from '../DeleteDialog'
 import { NoteCard } from './NoteCard'
 import { ProfileForm } from './ProfileForm'
 import styles from './Family.module.css'
@@ -138,7 +138,11 @@ export function FamilyPage({
           onCancel={cancelEditing}
         />
 
-        <DeleteDialog person={pendingDelete} onConfirm={confirmDelete} onCancel={cancelDelete} />
+        <DeleteDialog
+          message={pendingDelete ? `Delete ${pendingDelete.name}? This can't be undone.` : null}
+          onConfirm={confirmDelete}
+          onCancel={cancelDelete}
+        />
       </div>
     </section>
   )

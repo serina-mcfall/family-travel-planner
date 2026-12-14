@@ -82,18 +82,3 @@
 .field {
   margin-bottom: 1rem;
 }
-
-.dialog {
-  max-width: 26rem;
-  padding: 1.5rem;
-  color: var(--ink);
-}
-
-.dialog::backdrop {
-  background: rgb(46 33 64 / 0.55);
-}
-
-.dialogText {
-  margin: 0 0 0.5rem;
-  font-size: 1.1rem;
-}
