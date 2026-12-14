@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Profile } from '../shared/types'
 import { getProfiles } from './api'
+import { DreamsPage } from './components/dreams/DreamsPage'
 import { FamilyPage } from './components/family/FamilyPage'
 import { PlanPage } from './components/plan/PlanPage'
 import { LiveRegion } from './components/LiveRegion'
@@ -56,6 +57,14 @@ export function App() {
         </div>
         <div hidden={screen !== 'trips'}>
           <TripsPage active={screen === 'trips'} tripId={tripId} announce={announce} />
+        </div>
+        <div hidden={screen !== 'dreams'}>
+          <DreamsPage
+            active={screen === 'dreams'}
+            profiles={profiles}
+            announce={announce}
+            onPlan={() => {}} // Task 6 starts a plan from a dream
+          />
         </div>
       </main>
 

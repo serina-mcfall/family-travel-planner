@@ -24,6 +24,18 @@ export function formatDollars(amount: number): string {
   return dollars.format(amount)
 }
 
+const monthYear = new Intl.DateTimeFormat('en-NZ', {
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+})
+
+// "2026-12-15" becomes "December 2026", for the "We went!" stamp.
+export function formatMonthYear(date: string): string {
+  const time = Date.parse(`${date}T00:00:00Z`)
+  return Number.isNaN(time) ? date : monthYear.format(time)
+}
+
 // "2027-01-04" becomes "Monday, 4 January". Unreadable input is shown as-is.
 export function formatDate(date: string): string {
   const time = Date.parse(`${date}T00:00:00Z`)

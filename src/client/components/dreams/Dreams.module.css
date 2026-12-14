@@ -1,0 +1,106 @@
+/* Dream places. Text colours come from global.css and are measured there:
+   ink 12.9:1 and ink-soft 6.2:1 on note; plum 11.0:1 on note, 10.1:1 on paper;
+   ink on every highlighter tag 8.5:1 or more. */
+
+.page {
+  padding: 1.5rem;
+}
+
+.notice {
+  max-width: 36rem;
+  padding: 0.9rem 1.1rem;
+  background: var(--note);
+  border: 1px solid var(--note-edge);
+  border-radius: 4px;
+}
+
+.group + .group {
+  margin-top: 2.5rem;
+}
+
+.groupHeading {
+  margin: 0 0 1.25rem;
+  font-family: var(--font-hand);
+  font-weight: 700;
+  font-size: 2rem;
+  color: var(--plum); /* 10.1:1 on paper */
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 2rem 1.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---- The polaroid ---- */
+.polaroid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem 0.75rem 1rem;
+  box-shadow: 0 3px 8px rgb(58 43 63 / 0.15);
+}
+
+/* Gentle alternating tilts: visual only, reading and focus order unchanged. */
+.polaroid:nth-child(odd) {
+  transform: rotate(-1.5deg);
+}
+
+.polaroid:nth-child(even) {
+  transform: rotate(1.2deg);
+}
+
+.photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 2px;
+}
+
+.place {
+  margin: 0.2rem 0 0;
+  font-family: var(--font-hand);
+  font-weight: 700;
+  font-size: 2rem;
+  line-height: 1;
+  color: var(--plum); /* 11.0:1 on note */
+}
+
+.why {
+  margin: 0;
+}
+
+/* "We went! · December 2026", like an ink stamp. */
+.stamp {
+  align-self: flex-start;
+  margin: 0;
+  padding: 0.1rem 0.5rem;
+  border: 2px dashed var(--plum); /* 11.0:1 on note */
+  border-radius: 4px;
+  font-weight: 700;
+  color: var(--plum); /* 11.0:1 on note */
+  transform: rotate(-3deg);
+}
+
+.dreamers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.4rem;
+}
+
+.actions button {
+  padding: 0.35rem 0.7rem;
+  font-size: 0.9rem;
+}

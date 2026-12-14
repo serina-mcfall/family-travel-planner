@@ -1,5 +1,13 @@
 import type { Itinerary } from '../shared/itinerary'
-import type { Profile, SavedTrip, TripRequest, TripSavings, TripSummary } from '../shared/types'
+import type {
+  Dream,
+  DreamInput,
+  Profile,
+  SavedTrip,
+  TripRequest,
+  TripSavings,
+  TripSummary,
+} from '../shared/types'
 
 // `import type` disappears when built, so Zod never ends up in the browser.
 
@@ -137,5 +145,66 @@ export async function saveSavings(
     return { ok: false, message: body.error ?? SAVINGS_FAILED }
   } catch {
     return { ok: false, message: SAVINGS_FAILED }
+  }
+}
+
+// ---------- Dream places ----------
+
+const DREAM_FAILED = "Couldn't save the dream. Please try again."
+
+// Throws on failure, so the screen can show "Couldn't load your dream places".
+export async function getDreams(): Promise<Dream[]> {
+  const response = await fetch('/api/dreams')
+  if (!response.ok) throw new Error(`Loading dreams failed (${response.status})`)
+  const body: { dreams: Dream[] } = await response.json()
+  return body.dreams
+}
+
+// Adds a dream (no id) or edits one (with id). Never throws.
+export async function saveDream(
+  input: DreamInput,
+  id?: string,
+): Promise<{ ok: true; dream: Dream } | { ok: false; errors?: Errors; message?: string }> {
+  try {
+    const response = await fetch(id ? `/api/dreams/${encodeURIComponent(id)}` : '/api/dreams', {
+      method: id ? 'PUT' : 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(input),
+    })
+    const body = await response.json().catch(() => ({}))
+    if (response.ok && body.dream) return { ok: true, dream: body.dream }
+    if (response.status === 400 && body.errors) return { ok: false, errors: body.errors }
+    return { ok: false, message: body.error ?? DREAM_FAILED }
+  } catch {
+    return { ok: false, message: DREAM_FAILED }
+  }
+}
+
+// Ticks a dream off (a date) or moves it back (null). Never throws.
+export async function setWentOn(
+  id: string,
+  wentOn: string | null,
+): Promise<{ ok: true; dream: Dream } | { ok: false; message: string }> {
+  try {
+    const response = await fetch(`/api/dreams/${encodeURIComponent(id)}/went`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ wentOn }),
+    })
+    const body = await response.json().catch(() => ({}))
+    if (response.ok && body.dream) return { ok: true, dream: body.dream }
+    return { ok: false, message: body.error ?? DREAM_FAILED }
+  } catch {
+    return { ok: false, message: DREAM_FAILED }
+  }
+}
+
+// true when deleted; false for any failure, so the screen can say so.
+export async function deleteDream(id: string): Promise<boolean> {
+  try {
+    const response = await fetch(`/api/dreams/${encodeURIComponent(id)}`, { method: 'DELETE' })
+    return response.status === 204
+  } catch {
+    return false
   }
 }
