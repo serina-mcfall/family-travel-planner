@@ -1,5 +1,6 @@
 import Anthropic from '@anthropic-ai/sdk'
 import { deleteDream, insertDream, listDreams, setWentOn, updateDream } from './dreams'
+import { accessKeys, isOwner } from './identity'
 import { generateItinerary } from './plan'
 import { readProfiles, writeProfiles } from './profiles'
 import { deleteTrip, getTrip, insertTrip, listTrips, updateSavings } from './trips'
@@ -31,6 +32,9 @@ interface Env {
   FAMILY: KVNamespace
   DB: D1Database
   ANTHROPIC_API_KEY: string
+  OWNER_EMAIL?: string
+  ACCESS_AUD?: string
+  DEV_TREAT_AS_OWNER?: string
 }
 
 export default {
@@ -40,6 +44,11 @@ export default {
 
     if (route === 'GET /api/health') {
       return Response.json({ ok: true })
+    }
+
+    // Tells the Plan screen whether this person may use the family Claude key.
+    if (route === 'GET /api/me') {
+      return Response.json({ canUseFamilyKey: await isOwner(request, env, accessKeys) })
     }
 
     if (route === 'GET /api/profiles') {

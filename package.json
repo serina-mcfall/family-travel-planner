@@ -7,7 +7,7 @@
     "doc": "docs"
   },
   "scripts": {
-    "dev:api": "mkdir -p dist && wrangler dev --env-file .dev.vars.local",
+    "dev:api": "mkdir -p dist && wrangler dev --env-file .dev.vars.local --var DEV_TREAT_AS_OWNER:true",
     "dev:web": "vite",
     "build": "vite build",
     "preview": "vite build && wrangler dev --env-file .dev.vars.local",
@@ -23,6 +23,7 @@
     "@anthropic-ai/sdk": "^1.20.0",
     "@fontsource/caveat": "^5.3.1",
     "@tabler/icons-react": "^3.58.0",
+    "jose": "^6.3.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "zod": "^4.6.7"
