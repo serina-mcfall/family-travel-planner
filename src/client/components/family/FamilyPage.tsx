@@ -97,7 +97,7 @@ export function FamilyPage({
 
   return (
     <section aria-labelledby="family-heading">
-      <Banner headingId="family-heading" title="Who's coming?" />
+      <Banner headingId="family-heading" title="Family" subtitle="Who's coming?" />
 
       <div className={styles.page}>
         <p className={styles.hint}>

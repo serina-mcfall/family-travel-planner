@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Dream, Profile } from '../shared/types'
+import type { Screen } from './useHashScreen'
 import { getProfiles } from './api'
 import { DreamsPage } from './components/dreams/DreamsPage'
 import { FamilyPage } from './components/family/FamilyPage'
@@ -10,6 +11,14 @@ import { Sidebar } from './components/Sidebar'
 import { TripsPage } from './components/trips/TripsPage'
 import { useHashRoute } from './useHashScreen'
 import styles from './App.module.css'
+
+// The browser tab's title for each screen, matching its signpost.
+const SCREEN_TITLES: Record<Screen, string> = {
+  plan: 'Plan a trip',
+  family: 'Family',
+  trips: 'Saved trips',
+  dreams: 'Dream places',
+}
 
 export function App() {
   const { screen, tripId } = useHashRoute()
@@ -68,13 +77,33 @@ export function App() {
     announce(`Planning ${dream.place}. Add your dates and budget.`)
   }
 
+  // The tab title says which screen this is, so screen-reader users hear it
+  // too (and it's easier to tell tabs apart).
+  useEffect(() => {
+    document.title = `${SCREEN_TITLES[screen]} – Family Travel Planner`
+  }, [screen])
+
   return (
     <div className={styles.layout}>
+      {/* The first thing a keyboard reaches. It moves focus to the current
+          screen's heading without changing the address, so the place the
+          person was in (like a saved trip) isn't lost. */}
+      <a
+        href="#main"
+        className="skip-link no-print"
+        onClick={(event) => {
+          event.preventDefault()
+          // The visible screen's main heading (an opened trip has its own).
+          document.querySelector<HTMLElement>('main > div:not([hidden]) h2')?.focus()
+        }}
+      >
+        Skip to main content
+      </a>
       <Sidebar current={screen} />
 
       {/* Every screen stays drawn and the others are hidden, so a finished
           plan (which cost money) and ticked travellers survive a visit elsewhere. */}
-      <main className={styles.main}>
+      <main id="main" className={styles.main}>
         <div hidden={screen !== 'plan'}>
           <PlanPage profiles={profiles} announce={announce} draft={planDraft} />
         </div>

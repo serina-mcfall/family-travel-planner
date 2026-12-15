@@ -4,6 +4,7 @@ import type { SavedTrip, TripSummary } from '../../../shared/types'
 import { deleteTrip, getTrip, getTrips } from '../../api'
 import { formatDateRange } from '../../format'
 import { Banner } from '../Banner'
+import { Separator } from '../Separator'
 import { DeleteDialog } from '../DeleteDialog'
 import { Postcard } from './Postcard'
 import { TripView } from './TripView'
@@ -145,7 +146,13 @@ export function TripsPage({
           headingId="trip-heading"
           title={trip ? trip.destination : 'Saved trip'}
           subtitle={
-            trip ? `${formatDateRange(trip.startDate, trip.endDate)} · ${travellerText}` : undefined
+            trip ? (
+              <>
+                {formatDateRange(trip.startDate, trip.endDate)}
+                <Separator />
+                {travellerText}
+              </>
+            ) : undefined
           }
         />
         {opened.state === 'loading' && <p className={styles.page}>Opening your trip…</p>}

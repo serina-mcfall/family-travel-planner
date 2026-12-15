@@ -80,6 +80,26 @@ body {
   border: 0;
 }
 
+/* "Skip to main content": off screen until a keyboard reaches it, then
+   shown in the top-left corner. Plum on note, 11.0:1. */
+.skip-link {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 100;
+  padding: 0.6rem 1rem;
+  font-weight: 700;
+  color: var(--plum);
+  background: var(--note);
+  border: 2px solid var(--plum);
+  border-radius: 8px;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
 /* Movement is opt-in: components animate only inside
    @media (prefers-reduced-motion: no-preference). This is the safety net. */
 @media (prefers-reduced-motion: reduce) {

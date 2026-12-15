@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Doodle } from './Doodle'
 import styles from './Banner.module.css'
 
@@ -10,7 +11,7 @@ export function Banner({
 }: {
   headingId: string
   title: string
-  subtitle?: string
+  subtitle?: ReactNode
 }) {
   return (
     <header className={styles.banner}>

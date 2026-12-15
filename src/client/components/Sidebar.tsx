@@ -3,9 +3,11 @@ import { Doodle } from './Doodle'
 import { Signpost } from './Signpost'
 import styles from './Sidebar.module.css'
 
+// The site's header (a "banner" landmark): its name and main navigation,
+// drawn down the left as a sidebar.
 export function Sidebar({ current }: { current: Screen }) {
   return (
-    <aside className={`${styles.sidebar} no-print`}>
+    <header className={`${styles.sidebar} no-print`}>
       <h1 className={styles.title}>
         Family travel planner <Doodle name="heart" size={16} className={styles.heart} />
       </h1>
@@ -42,6 +44,6 @@ export function Sidebar({ current }: { current: Screen }) {
         <Doodle name="flower" size={22} className={styles.purple} />
         <Doodle name="star" size={14} tilt={12} className={styles.gold} />
       </div>
-    </aside>
+    </header>
   )
 }

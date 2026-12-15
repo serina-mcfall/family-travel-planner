@@ -3,6 +3,7 @@ import { PROVIDER_INFO } from '../../../shared/providers'
 import { PROVIDERS, type AiChoice, type Provider } from '../../../shared/types'
 import { aiChoiceErrors, forgetAi, saveAi, type AiField } from '../../aiSettings'
 import notes from '../notes.module.css'
+import { Separator } from '../Separator'
 import styles from './Plan.module.css'
 
 const FIELD_ORDER: AiField[] = ['provider', 'model', 'apiKey']
@@ -96,9 +97,13 @@ export function YourAi({
 
   if (canUseFamilyKey === null && !ai) return null // still checking
 
-  const summary = ai
-    ? `Planning with: ${PROVIDER_INFO[ai.provider].name} · ${ai.model}`
-    : canUseFamilyKey
+  const summary = ai ? (
+    <>
+      Planning with: {PROVIDER_INFO[ai.provider].name}
+      <Separator />
+      {ai.model}
+    </>
+  ) : canUseFamilyKey
       ? 'Planning with: the family Claude key'
       : 'No AI added yet.'
   const buttonLabel = ai || canUseFamilyKey ? 'Change' : 'Add your AI'

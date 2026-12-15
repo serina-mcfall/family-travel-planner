@@ -175,7 +175,9 @@ export function SavingsNote({
             {formatDollars(amount('saved'))} of {formatDollars(plan.goal)} saved ({plan.percent}%)
           </p>
           {plan.done ? (
-            <p className={styles.savingsDone}>You've saved enough for this trip! 🎉</p>
+            <p className={styles.savingsDone}>
+              You've saved enough for this trip!<span aria-hidden="true"> 🎉</span>
+            </p>
           ) : (
             <>
               <p className={styles.savingsLine}>
@@ -200,7 +202,11 @@ export function SavingsNote({
         <button type="submit" className="button-primary" aria-disabled={saving}>
           {saving ? 'Saving…' : 'Save savings plan'}
         </button>
-        {saved && <p className={styles.savedNote}>Saved ✓</p>}
+        {saved && (
+          <p className={styles.savedNote}>
+            Saved<span aria-hidden="true"> ✓</span>
+          </p>
+        )}
         {errors.form && <p className="field-error">{errors.form}</p>}
       </div>
     </form>

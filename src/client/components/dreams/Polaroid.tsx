@@ -1,6 +1,7 @@
 import type { Dream } from '../../../shared/types'
 import { formatMonthYear } from '../../format'
 import notes from '../notes.module.css'
+import { Separator } from '../Separator'
 import { PICTURE_INFO } from './pictures'
 import styles from './Dreams.module.css'
 
@@ -37,7 +38,13 @@ export function Polaroid({
 
       <h4 className={styles.place}>{dream.place}</h4>
 
-      {dream.wentOn && <p className={styles.stamp}>We went! · {formatMonthYear(dream.wentOn)}</p>}
+      {dream.wentOn && (
+        <p className={styles.stamp}>
+          We went!
+          <Separator />
+          {formatMonthYear(dream.wentOn)}
+        </p>
+      )}
 
       {dream.why && <p className={styles.why}>{dream.why}</p>}
 

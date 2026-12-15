@@ -45,7 +45,7 @@ export function SaveTrip({
   }
 
   const label =
-    status === 'saving' ? 'Saving…' : status === 'saved' ? 'Saved ✓' : 'Save this trip'
+    status === 'saving' ? 'Saving…' : status === 'saved' ? 'Saved' : 'Save this trip'
 
   return (
     <div className={`${styles.saveRow} no-print`}>
@@ -57,6 +57,7 @@ export function SaveTrip({
       >
         {status !== 'saved' && <Doodle name="heart" size={18} />}
         {label}
+        {status === 'saved' && <span aria-hidden="true"> ✓</span>}
       </button>
 
       <PrintButton />

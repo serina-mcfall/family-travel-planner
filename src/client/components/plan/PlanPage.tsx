@@ -6,6 +6,7 @@ import { loadAi } from '../../aiSettings'
 import { getMe, requestPlan } from '../../api'
 import { formatDateRange } from '../../format'
 import { Banner } from '../Banner'
+import { Separator } from '../Separator'
 import { DayCard } from './DayCard'
 import { HowItWorks } from './HowItWorks'
 import { PlaneLoader } from './PlaneLoader'
@@ -99,7 +100,13 @@ export function PlanPage({
   const bannerTitle = status === 'done' && plannedTrip ? plannedTrip.destination : 'Plan a trip'
   const bannerSubtitle =
     status === 'done' && plannedTrip
-      ? `${formatDateRange(plannedTrip.startDate, plannedTrip.endDate)} · ${travellerCount} ${travellerCount === 1 ? 'traveller' : 'travellers'}`
+      ? (
+          <>
+            {formatDateRange(plannedTrip.startDate, plannedTrip.endDate)}
+            <Separator />
+            {travellerCount} {travellerCount === 1 ? 'traveller' : 'travellers'}
+          </>
+        )
       : undefined
 
   return (
