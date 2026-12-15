@@ -42,8 +42,16 @@ export async function planWithChatStyle(
     throw new PlanError('other') // the network failed; its message is not kept
   }
 
-  // The error body is never read: it can repeat part of the key.
-  if (!response.ok) throw new PlanError(categoryFromStatus(response.status))
+  if (!response.ok) {
+    // Gemini reports a bad key as 400 rather than 401, so for a 400 only,
+    // the reply is checked for the words "API key". It is never logged,
+    // shown or returned, because it can repeat part of the key.
+    if (response.status === 400) {
+      const text = await response.text().catch(() => '')
+      if (/api[\s_-]?key/i.test(text.slice(0, 2000))) throw new PlanError('key-rejected')
+    }
+    throw new PlanError(categoryFromStatus(response.status))
+  }
 
   let content: unknown
   try {

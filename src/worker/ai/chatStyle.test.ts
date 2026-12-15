@@ -118,6 +118,18 @@ describe('planWithChatStyle', () => {
     })
   }
 
+  it('maps a 400 that says the API key is invalid to key-rejected (how Gemini reports it)', async () => {
+    const body = JSON.stringify({ error: { code: 400, message: 'Please pass a valid API key' } })
+    const { fetchFn } = fakeFetch(new Response(body, { status: 400 }))
+    expect(((await failure(fetchFn)) as PlanError).category).toBe('key-rejected')
+  })
+
+  it('maps any other 400 to other', async () => {
+    const body = JSON.stringify({ error: { message: 'Invalid schema for response_format' } })
+    const { fetchFn } = fakeFetch(new Response(body, { status: 400 }))
+    expect(((await failure(fetchFn)) as PlanError).category).toBe('other')
+  })
+
   it('maps a network failure to other', async () => {
     const { fetchFn } = fakeFetch(new TypeError('network down'))
     expect(((await failure(fetchFn)) as PlanError).category).toBe('other')
@@ -136,6 +148,7 @@ describe('planWithChatStyle', () => {
       new Response(JSON.stringify({ error: { message: `key ${KEY} out of credit` } }), {
         status: 429,
       }),
+      new Response(`API key not valid: ${KEY}`, { status: 400 }),
       new Error(`connect failed for ${KEY}`),
       chatReply(`not json ${KEY}`),
     ]

@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { sumCosts } from '../../../shared/costs'
 import type { Itinerary } from '../../../shared/itinerary'
-import type { Profile, TripRequest } from '../../../shared/types'
-import { requestPlan } from '../../api'
+import type { AiChoice, Profile, TripRequest } from '../../../shared/types'
+import { loadAi } from '../../aiSettings'
+import { getMe, requestPlan } from '../../api'
 import { formatDateRange } from '../../format'
 import { Banner } from '../Banner'
 import { DayCard } from './DayCard'
@@ -12,7 +13,11 @@ import { SaveTrip } from './SaveTrip'
 import { TipsNote } from './TipsNote'
 import { TotalNote } from './TotalNote'
 import { TripForm, type PlanDraft } from './TripForm'
+import { YourAi } from './YourAi'
 import styles from './Plan.module.css'
+
+// Error keys that belong to the AI choice rather than the trip form.
+const AI_FIELDS = ['ai', 'provider', 'model', 'apiKey']
 
 // One status value instead of several true/false flags that could disagree.
 type Status = 'idle' | 'planning' | 'done' | 'error'
@@ -33,6 +38,21 @@ export function PlanPage({
   const [message, setMessage] = useState('')
   // Counts finished plans, so each new plan gets a fresh Save button.
   const [planNumber, setPlanNumber] = useState(0)
+  // Whose AI writes the plan: their own (saved in this browser) or, for the
+  // owner only, the family Claude key.
+  const [ai, setAi] = useState<AiChoice | null>(() => loadAi())
+  const [canUseFamilyKey, setCanUseFamilyKey] = useState<boolean | null>(null)
+  const [aiProblem, setAiProblem] = useState('')
+  // Focus moves after React has drawn the target (see FamilyPage for why it's state).
+  const [focusRequest, setFocusRequest] = useState<{ id: string } | null>(null)
+
+  useEffect(() => {
+    getMe().then((me) => setCanUseFamilyKey(me.canUseFamilyKey))
+  }, [])
+
+  useEffect(() => {
+    if (focusRequest) document.getElementById(focusRequest.id)?.focus()
+  }, [focusRequest])
 
   // When a plan arrives, move focus to its title once React has drawn it.
   useEffect(() => {
@@ -43,16 +63,24 @@ export function PlanPage({
     setStatus('planning')
     setErrors({})
     setMessage('')
+    setAiProblem('')
     setItinerary(null)
     announce('Planning your trip. This usually takes under a minute.')
 
-    const result = await requestPlan(trip)
+    const result = await requestPlan(trip, ai)
     if (result.ok) {
       setItinerary(result.itinerary)
       setPlannedTrip(trip)
       setPlanNumber((n) => n + 1)
       setStatus('done')
       announce('Your plan is ready.')
+    } else if (result.errors && AI_FIELDS.some((field) => result.errors?.[field])) {
+      // A problem with the AI, not the trip: show it by the "Your AI" note.
+      const text = result.errors.ai ?? 'Please check your AI under Change.'
+      setAiProblem(text)
+      setStatus('error')
+      announce(text)
+      setFocusRequest({ id: 'your-ai-button' })
     } else if (result.errors) {
       setErrors(result.errors)
       setStatus('error')
@@ -79,6 +107,16 @@ export function PlanPage({
       <Banner headingId="plan-heading" title={bannerTitle} subtitle={bannerSubtitle} />
 
       <div className={styles.page}>
+        <YourAi
+          canUseFamilyKey={canUseFamilyKey}
+          ai={ai}
+          onChange={(next) => {
+            setAi(next)
+            setAiProblem('')
+          }}
+          announce={announce}
+          problem={aiProblem}
+        />
         <div className={`${styles.top} no-print`}>
           {profiles.length === 0 ? (
             <p className={styles.noFamily}>

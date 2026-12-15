@@ -1,5 +1,6 @@
 import type { Itinerary } from '../shared/itinerary'
 import type {
+  AiChoice,
   Dream,
   DreamInput,
   Profile,
@@ -46,15 +47,18 @@ export async function saveProfiles(
 }
 
 // Never throws: every outcome is something the Plan screen can show.
+// `ai` is the person's own AI from this browser, or null to use the family
+// key (which only the owner may do).
 export async function requestPlan(
   trip: TripRequest,
+  ai: AiChoice | null,
 ): Promise<{ ok: true; itinerary: Itinerary } | { ok: false; errors?: Errors; message?: string }> {
   let response: Response
   try {
     response = await fetch('/api/plan', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(trip),
+      body: JSON.stringify(ai ? { ...trip, ai } : trip),
     })
   } catch {
     return { ok: false, message: NETWORK_PROBLEM }
@@ -206,5 +210,20 @@ export async function deleteDream(id: string): Promise<boolean> {
     return response.status === 204
   } catch {
     return false
+  }
+}
+
+// ---------- Bring your own AI ----------
+
+// Whether this person may plan with the family Claude key. Any failure
+// counts as "no", so the page asks for their own AI rather than guessing.
+export async function getMe(): Promise<{ canUseFamilyKey: boolean }> {
+  try {
+    const response = await fetch('/api/me')
+    if (!response.ok) return { canUseFamilyKey: false }
+    const body: { canUseFamilyKey?: unknown } = await response.json()
+    return { canUseFamilyKey: body.canUseFamilyKey === true }
+  } catch {
+    return { canUseFamilyKey: false }
   }
 }

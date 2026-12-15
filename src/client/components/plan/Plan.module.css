@@ -361,3 +361,68 @@ legend {
     position: static;
   }
 }
+
+/* ---- Your AI ---- */
+.yourAi {
+  max-width: 40rem;
+  margin-bottom: 1.5rem;
+}
+
+.yourAiRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.yourAiSummary {
+  margin: 0;
+  font-weight: 600;
+}
+
+.aiForm {
+  margin-top: 0.5rem;
+}
+
+/* The page's text boxes are styled in global.css; the select matches them. */
+.select {
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  font: inherit;
+  color: var(--ink);
+  background: var(--note);
+  border: 1px solid var(--field-border); /* 4.1:1 on note */
+  border-radius: 6px;
+}
+
+.select[aria-invalid='true'] {
+  border: 2px solid var(--error);
+}
+
+.keyRow {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.keyRow button {
+  flex: none;
+}
+
+/* Pressed (key showing): the button fills with plum, and the key itself
+   appears in the box, so it never relies on colour alone. */
+.keyRow button[aria-pressed='true'] {
+  color: var(--note); /* 11.0:1 on plum */
+  background: var(--plum);
+}
+
+.keyHint {
+  margin: 0.4rem 0 0;
+  color: var(--ink-soft); /* 6.2:1 on note */
+}
+
+.aiButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
