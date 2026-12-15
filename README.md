@@ -1,28 +1,29 @@
 # Family Travel Planner
 
-A private web app where my family describes a trip (where, when, who's coming and the budget) and Claude writes a day-by-day itinerary that fits everyone's ages, dietary needs, access needs and interests, with an estimated cost for each activity.
+A private web app where my family describes a trip (where, when, who's coming and the budget) and an AI writes a day-by-day itinerary that fits everyone's ages, dietary needs, access needs and interests, with an estimated cost for each activity.
 
 It's built for my family and a few friends, behind Cloudflare Access. It has a golden-hour scrapbook look: signpost navigation, a sunset banner, taped paper notes and highlighter tags.
 
 ## What it does
 
 - **Family:** save each person once, with their birth year, dietary needs, access needs and interests.
-- **Plan a trip:** choose a destination, dates (up to 14 days), travellers and a budget level. Claude returns a structured itinerary in about half a minute.
+- **Plan a trip:** choose a destination, dates (up to 14 days), travellers and a budget level. The AI returns a structured itinerary in about half a minute.
 - **Costs:** each activity has a rough cost for the whole group in NZD. Day and trip totals are added up in code, never by the AI.
 - **Saved trips:** keep the plans you like as postcards, under *Coming up* (with a countdown) and *Memories*. Open one to see every day again, or delete it.
 - **Savings planner:** on a trip that hasn't started yet, add travel, accommodation and spending money, and how much is already saved. A jar fills with coins, and the note shows how much to put aside each week, fortnight and month.
 - **Dream places:** a family wishlist of places to visit one day, each a taped polaroid with a painting, why we want to go and who's dreaming of it. *Plan this trip* fills in the Plan form; *We went!* moves a dream to *Dreams come true*.
+- **Bring your own AI:** each person plans with their own Claude, ChatGPT, Gemini or OpenRouter key, chosen in the *Your AI* note on the Plan screen. The key is kept only in that person's browser and is never stored by the app. Only the owner can plan with the family Claude key.
 
 ## How it's built
 
 | Part | Tools |
 |---|---|
 | Page | React 19, Vite, CSS Modules, self-hosted Caveat font, Tabler icons |
-| API | One Cloudflare Worker: `GET`/`PUT /api/profiles`, `POST /api/plan`, and `GET`/`POST /api/trips`, `GET`/`DELETE /api/trips/:id`, `PUT /api/trips/:id/savings`, and `GET`/`POST /api/dreams`, `PUT`/`DELETE /api/dreams/:id`, `PUT /api/dreams/:id/went` |
+| API | One Cloudflare Worker: `GET`/`PUT /api/profiles`, `POST /api/plan`, `GET /api/me`, and `GET`/`POST /api/trips`, `GET`/`DELETE /api/trips/:id`, `PUT /api/trips/:id/savings`, and `GET`/`POST /api/dreams`, `PUT`/`DELETE /api/dreams/:id`, `PUT /api/dreams/:id/went` |
 | Storage | Cloudflare KV for the family list; Cloudflare D1 (SQL) for saved trips, their savings and dream places, created by the migrations in `migrations/` |
-| AI | Claude (`claude-opus-5-5`) through the Anthropic SDK, with a Zod schema for structured output |
-| Access | Cloudflare Access in front of every URL |
-| Tests | Vitest, for validation, ages, cost totals, trip countdowns, savings amounts and dream places |
+| AI | Claude through the Anthropic SDK, or ChatGPT, Gemini and OpenRouter through one ChatGPT-style connector; every reply is checked against the same Zod itinerary schema |
+| Access | Cloudflare Access in front of every URL; the Worker verifies Access's signed token (with `jose`) to recognise the owner |
+| Tests | Vitest, for validation, ages, cost totals, trip countdowns, savings amounts, dream places, the owner check, the AI connectors and the plan route |
 
 Design notes and build plans live in [`docs/superpowers/`](docs/superpowers/).
 
@@ -61,7 +62,7 @@ You need Node.js (built with version 24) and a Claude API key from the [Claude C
    umask 077 && printf 'Paste your Claude key, then press Enter: ' && read -rs KEY && printf 'ANTHROPIC_API_KEY=%s\n' "$KEY" > .dev.vars.local && unset KEY && echo
    ```
 
-4. Run the Worker and the page in two terminals:
+4. Run the Worker and the page in two terminals. `dev:api` treats you as the owner (it passes `DEV_TREAT_AS_OWNER`), so planning uses the key from step 3:
 
    ```bash
    npm run dev:api
@@ -89,4 +90,12 @@ Before deploying a new migration, apply it to the live database first:
 npx wrangler d1 migrations apply DB --remote
 ```
 
-The live key is stored as a Worker secret with `npx wrangler secret put ANTHROPIC_API_KEY`, never in a file.
+The live Worker has three secrets, set with `npx wrangler secret put <NAME>` and never stored in a file:
+
+| Secret | What it is |
+|---|---|
+| `ANTHROPIC_API_KEY` | The family Claude key, used only for the owner's plans |
+| `OWNER_EMAIL` | The owner's email, matched against the signed-in person |
+| `ACCESS_AUD` | The Access application's audience tag, used to verify the sign-in token |
+
+Without `OWNER_EMAIL` and `ACCESS_AUD`, nobody counts as the owner, so everyone is asked to add their own AI.
