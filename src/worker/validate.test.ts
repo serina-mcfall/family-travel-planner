@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import {
+  validateAiChoice,
   validateDream,
   validateProfiles,
   validateSavedTrip,
@@ -370,5 +371,65 @@ describe('validateWentOn', () => {
     for (const input of [{}, null, 'x']) {
       expect(validateWentOn(input)).toEqual({ ok: false, errors: { wentOn: message } })
     }
+  })
+})
+
+describe('validateAiChoice', () => {
+  const KEY = 'sk-test-0123456789abcdef'
+  const good = { provider: 'openai', model: 'gpt-6.3-astra', apiKey: KEY }
+
+  it('accepts each provider', () => {
+    for (const provider of ['claude', 'openai', 'gemini', 'openrouter']) {
+      expect(validateAiChoice({ ...good, provider }).ok).toBe(true)
+    }
+  })
+
+  it('trims the model', () => {
+    const result = validateAiChoice({ ...good, model: '  gpt-6.3-astra ' })
+    expect(result.ok && result.value.model).toBe('gpt-6.3-astra')
+  })
+
+  it('needs a known provider', () => {
+    expect(validateAiChoice({ ...good, provider: 'skynet' })).toEqual({
+      ok: false,
+      errors: { provider: 'Please choose an AI provider.' },
+    })
+  })
+
+  it('allows a model of 1 to 100 characters', () => {
+    expect(validateAiChoice({ ...good, model: 'a' }).ok).toBe(true)
+    expect(validateAiChoice({ ...good, model: 'a'.repeat(100) }).ok).toBe(true)
+    for (const model of ['', '   ', 'a'.repeat(101), 7]) {
+      expect(validateAiChoice({ ...good, model })).toEqual({
+        ok: false,
+        errors: { model: 'Please enter a model name.' },
+      })
+    }
+  })
+
+  it('allows a key of 10 to 300 characters with no spaces', () => {
+    expect(validateAiChoice({ ...good, apiKey: 'k'.repeat(10) }).ok).toBe(true)
+    expect(validateAiChoice({ ...good, apiKey: 'k'.repeat(300) }).ok).toBe(true)
+    const bad = ['k'.repeat(9), 'k'.repeat(301), 'sk-test 0123456789', `${KEY}\n`, 12345678901]
+    for (const apiKey of bad) {
+      expect(validateAiChoice({ ...good, apiKey })).toEqual({
+        ok: false,
+        errors: { apiKey: "That doesn't look like an API key. Please paste it again." },
+      })
+    }
+  })
+
+  it('rejects a choice that is not an object', () => {
+    for (const input of [null, 'openai', [good]]) {
+      expect(validateAiChoice(input)).toEqual({
+        ok: false,
+        errors: { ai: 'Add your AI to start planning.' },
+      })
+    }
+  })
+
+  it('never repeats the key in an error', () => {
+    const result = validateAiChoice({ provider: 'nope', model: '', apiKey: `${KEY} oops` })
+    expect(JSON.stringify(result)).not.toContain(KEY)
   })
 })

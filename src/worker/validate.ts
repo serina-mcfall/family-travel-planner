@@ -1,6 +1,8 @@
 import { ItinerarySchema, type Itinerary } from '../shared/itinerary'
 import {
   PICTURES,
+  PROVIDERS,
+  type AiChoice,
   type BudgetLevel,
   type DreamInput,
   type Profile,
@@ -273,4 +275,34 @@ export function validateWentOn(input: unknown): ValidationResult<string | null> 
   return parseDate(input.wentOn) === null
     ? { ok: false, errors: { wentOn: WENT_ON_MESSAGE } }
     : { ok: true, value: input.wentOn as string }
+}
+
+// ---------- Bring your own AI ----------
+
+const MAX_MODEL = 100
+const MIN_KEY = 10
+const MAX_KEY = 300
+
+// Checks the AI choice sent with a plan. Errors never repeat the key.
+export function validateAiChoice(input: unknown): ValidationResult<AiChoice> {
+  if (!isRecord(input)) return { ok: false, errors: { ai: 'Add your AI to start planning.' } }
+  const errors: Record<string, string> = {}
+
+  const provider = PROVIDERS.find((name) => name === input.provider)
+  if (!provider) errors.provider = 'Please choose an AI provider.'
+
+  const model = typeof input.model === 'string' ? input.model.trim() : ''
+  if (model.length < 1 || model.length > MAX_MODEL) errors.model = 'Please enter a model name.'
+
+  // Keys never contain spaces or line breaks, so any whitespace means a bad paste.
+  const apiKey = input.apiKey
+  const keyOk =
+    typeof apiKey === 'string' &&
+    apiKey.length >= MIN_KEY &&
+    apiKey.length <= MAX_KEY &&
+    !/\s/.test(apiKey)
+  if (!keyOk) errors.apiKey = "That doesn't look like an API key. Please paste it again."
+
+  if (Object.keys(errors).length > 0 || !provider || !keyOk) return { ok: false, errors }
+  return { ok: true, value: { provider, model, apiKey: apiKey as string } }
 }

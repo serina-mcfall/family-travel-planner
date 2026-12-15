@@ -93,3 +93,15 @@ export interface Dream extends DreamInput {
 export type ValidationResult<T> =
   | { ok: true; value: T }
   | { ok: false; errors: Record<string, string> }
+
+// The AI providers someone can plan with. Their names, default models and
+// addresses live in providers.ts.
+export const PROVIDERS = ['claude', 'openai', 'gemini', 'openrouter'] as const
+export type Provider = (typeof PROVIDERS)[number]
+
+// Someone's own AI, kept only in their browser and sent with each plan.
+export interface AiChoice {
+  provider: Provider
+  model: string
+  apiKey: string
+}
