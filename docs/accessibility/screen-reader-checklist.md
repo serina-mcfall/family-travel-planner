@@ -57,7 +57,7 @@ Write down anything that sounds wrong, confusing, or missing — the exact words
 
 ## 5. Saved trips and the savings note
 
-- [ ] On **Our trips**, does each postcard read as one link with the place, dates, countdown and total?
+- [ ] On **Saved trips**, does each postcard read as one link with the place, dates, countdown and total?
 - [ ] Open an upcoming trip. In **Saving for this trip**, are the four boxes clearly labelled (the "$" shouldn't be read)?
 - [ ] Type an amount. Can you find the "saved (…%)" sentence and the weekly / fortnightly / monthly amounts afterwards?
 - [ ] Press **Save savings plan**. Do you hear "Savings plan saved."?

@@ -15,7 +15,7 @@ export function HowItWorks() {
       </h3>
       <ol className={styles.steps}>
         <li>Pick a place, your dates and who's coming.</li>
-        <li>Claude plans each day around everyone's needs. It takes about half a minute.</li>
+        <li>Your AI plans each day around everyone's needs. It takes about half a minute.</li>
         <li>Costs are a rough guide for the whole group, so check before you book.</li>
       </ol>
       <Doodle name="butterfly" size={26} tilt={-12} className={styles.howButterfly} />

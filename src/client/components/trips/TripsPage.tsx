@@ -217,7 +217,7 @@ export function TripsPage({
 
   return (
     <section aria-labelledby="trips-heading">
-      <Banner headingId="trips-heading" title="Our trips" />
+      <Banner headingId="trips-heading" title="Saved trips" />
       <div className={styles.page}>
         {list.state === 'loading' && <p>Finding your trips…</p>}
         {list.state === 'error' && <p className={styles.notice}>{LOAD_FAILED}</p>}

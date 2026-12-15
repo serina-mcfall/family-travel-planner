@@ -1,7 +1,7 @@
 import { Doodle } from '../Doodle'
 import styles from './Plan.module.css'
 
-// Shown while Claude plans. The words carry the meaning; the plane drifts
+// Shown while the AI plans. The words carry the meaning; the plane drifts
 // only when the person's settings allow motion (see Plan.module.css).
 // Screen readers hear the separate "Planning your trip" announcement.
 export function PlaneLoader() {
