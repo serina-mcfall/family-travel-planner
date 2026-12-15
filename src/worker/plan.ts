@@ -1,8 +1,5 @@
-import type { Itinerary } from '../shared/itinerary'
-import { PROVIDER_INFO } from '../shared/providers'
 import type { Profile, TripRequest } from '../shared/types'
 import { ageInTripYear } from './ages'
-import { planWithClaude } from './ai/claude'
 
 // The same every time. Copied from the spec's standing rules.
 export const STANDING_RULES = `You plan family holidays in New Zealand dollars. Write a realistic day-by-day itinerary for the travellers described.
@@ -32,19 +29,4 @@ export function buildTripMessage(trip: TripRequest, travellers: Profile[]): stri
   }
 
   return lines.join('\n')
-}
-
-// Plans with the family Claude key and the default model. The plan route
-// switches to the connectors in ai/ in Task 4 of the bring-your-own-AI plan.
-export async function generateItinerary(
-  apiKey: string,
-  trip: TripRequest,
-  travellers: Profile[],
-): Promise<Itinerary> {
-  return planWithClaude(
-    PROVIDER_INFO.claude.defaultModel,
-    apiKey,
-    STANDING_RULES,
-    buildTripMessage(trip, travellers),
-  )
 }

@@ -1,7 +1,8 @@
-import Anthropic from '@anthropic-ai/sdk'
 import { deleteDream, insertDream, listDreams, setWentOn, updateDream } from './dreams'
 import { accessKeys, isOwner } from './identity'
-import { generateItinerary } from './plan'
+import { planWithChatStyle } from './ai/chatStyle'
+import { planWithClaude } from './ai/claude'
+import { handlePlan } from './planRoute'
 import { readProfiles, writeProfiles } from './profiles'
 import { deleteTrip, getTrip, insertTrip, listTrips, updateSavings } from './trips'
 import {
@@ -10,11 +11,9 @@ import {
   validateSavedTrip,
   validateSavings,
   validateDream,
-  validateTripRequest,
   validateWentOn,
 } from './validate'
 
-const PLAN_FAILED = "Couldn't create a plan this time, please try again."
 const TRIPS_FAILED = "Couldn't reach your saved trips. Please try again."
 const TRIP_NOT_FOUND = "That trip isn't here any more."
 const DREAMS_FAILED = "Couldn't reach your dream places. Please try again."
@@ -67,29 +66,14 @@ export default {
     }
 
     if (route === 'POST /api/plan') {
-      const profiles = await readProfiles(env.FAMILY)
-      const result = validateTripRequest(
+      const result = await handlePlan(
         await readJson(request),
-        profiles.map((person) => person.id),
+        await readProfiles(env.FAMILY),
+        await isOwner(request, env, accessKeys),
+        env.ANTHROPIC_API_KEY,
+        { claude: planWithClaude, chatStyle: planWithChatStyle, log: console.error },
       )
-      if (!result.ok) {
-        return Response.json({ errors: result.errors }, { status: 400 })
-      }
-
-      const trip = result.value
-      const travellers = profiles.filter((person) => trip.travellerIds.includes(person.id))
-      try {
-        const itinerary = await generateItinerary(env.ANTHROPIC_API_KEY, trip, travellers)
-        return Response.json({ itinerary })
-      } catch (error) {
-        // Log a short description only: never the key or the full request.
-        if (error instanceof Anthropic.APIError) {
-          console.error(`Plan failed: Claude API error ${error.status ?? 'no status'}`)
-        } else {
-          console.error(`Plan failed: ${error instanceof Error ? error.message : 'unknown error'}`)
-        }
-        return Response.json({ error: PLAN_FAILED }, { status: 502 })
-      }
+      return Response.json(result.body, { status: result.status })
     }
 
     if (
