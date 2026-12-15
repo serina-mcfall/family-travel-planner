@@ -1,13 +1,11 @@
-import Anthropic from '@anthropic-ai/sdk'
-import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod'
-import { ItinerarySchema, type Itinerary } from '../shared/itinerary'
+import type { Itinerary } from '../shared/itinerary'
+import { PROVIDER_INFO } from '../shared/providers'
 import type { Profile, TripRequest } from '../shared/types'
 import { ageInTripYear } from './ages'
-
-const MODEL = 'claude-opus-5-5'
+import { planWithClaude } from './ai/claude'
 
 // The same every time. Copied from the spec's standing rules.
-const STANDING_RULES = `You plan family holidays in New Zealand dollars. Write a realistic day-by-day itinerary for the travellers described.
+export const STANDING_RULES = `You plan family holidays in New Zealand dollars. Write a realistic day-by-day itinerary for the travellers described.
 Every estimatedCost is the total for the whole group, never per person. Use 0 for free activities.
 Respect every dietary and access note for every traveller, and say in familyNotes how each activity suits them.
 Pace each day for the youngest and the oldest traveller. Leave time for meals and rest.
@@ -36,29 +34,17 @@ export function buildTripMessage(trip: TripRequest, travellers: Profile[]): stri
   return lines.join('\n')
 }
 
-// Asks Claude for an itinerary. Throws if anything goes wrong.
+// Plans with the family Claude key and the default model. The plan route
+// switches to the connectors in ai/ in Task 4 of the bring-your-own-AI plan.
 export async function generateItinerary(
   apiKey: string,
   trip: TripRequest,
   travellers: Profile[],
 ): Promise<Itinerary> {
-  const client = new Anthropic({ apiKey })
-  const response = await client.messages.parse({
-    model: MODEL,
-    max_tokens: 16000,
-    system: STANDING_RULES,
-    messages: [{ role: 'user', content: buildTripMessage(trip, travellers) }],
-    output_config: { format: zodOutputFormat(ItinerarySchema) },
-  })
-
-  if (response.stop_reason === 'refusal') {
-    throw new Error('Claude declined to write this plan')
-  }
-  if (response.stop_reason === 'max_tokens') {
-    throw new Error('The plan was cut off before it finished')
-  }
-  if (response.parsed_output === null) {
-    throw new Error("The plan didn't match the itinerary shape")
-  }
-  return response.parsed_output
+  return planWithClaude(
+    PROVIDER_INFO.claude.defaultModel,
+    apiKey,
+    STANDING_RULES,
+    buildTripMessage(trip, travellers),
+  )
 }
