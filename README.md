@@ -12,6 +12,7 @@ It's built for my family and a few friends, behind Cloudflare Access. It has a g
 - **Saved trips:** keep the plans you like as postcards, under *Coming up* (with a countdown) and *Memories*. Open one to see every day again, or delete it.
 - **Savings planner:** on a trip that hasn't started yet, add travel, accommodation and spending money, and how much is already saved. A jar fills with coins, and the note shows how much to put aside each week, fortnight and month.
 - **Dream places:** a family wishlist of places to visit one day, each a taped polaroid with a painting, why we want to go and who's dreaming of it. *Plan this trip* fills in the Plan form; *We went!* moves a dream to *Dreams come true*.
+- **Our map:** a painted world map with a tack for everywhere the family has been. Past trips and dreams come true get tacks on their own; you can add more by searching for a place. Each tack opens a note with when and who went. *Wrong spot?* moves a tack that landed in the wrong Queenstown. *Places we've been* lists every tack by country.
 - **Bring your own AI:** each person plans with their own Claude, ChatGPT, Gemini or OpenRouter key, chosen in the *Your AI* note on the Plan screen. The key is kept only in that person's browser and is never stored by the app. Only the owner can plan with the family Claude key.
 
 ## How it's built
@@ -19,11 +20,12 @@ It's built for my family and a few friends, behind Cloudflare Access. It has a g
 | Part | Tools |
 |---|---|
 | Page | React 19, Vite, CSS Modules, self-hosted Caveat font, Tabler icons |
-| API | One Cloudflare Worker: `GET`/`PUT /api/profiles`, `POST /api/plan`, `GET /api/me`, and `GET`/`POST /api/trips`, `GET`/`DELETE /api/trips/:id`, `PUT /api/trips/:id/savings`, and `GET`/`POST /api/dreams`, `PUT`/`DELETE /api/dreams/:id`, `PUT /api/dreams/:id/went` |
-| Storage | Cloudflare KV for the family list; Cloudflare D1 (SQL) for saved trips, their savings and dream places, created by the migrations in `migrations/` |
+| API | One Cloudflare Worker: `GET`/`PUT /api/profiles`, `POST /api/plan`, `GET /api/me`, and `GET`/`POST /api/trips`, `GET`/`DELETE /api/trips/:id`, `PUT /api/trips/:id/savings`, and `GET`/`POST /api/dreams`, `PUT`/`DELETE /api/dreams/:id`, `PUT /api/dreams/:id/went`, and `GET /api/map`, `GET /api/places/search`, `PUT /api/places`, `POST /api/tacks`, `PUT`/`DELETE /api/tacks/:id` |
+| Storage | Cloudflare KV for the family list; Cloudflare D1 (SQL) for saved trips, their savings, dream places, map tacks and remembered places, created by the migrations in `migrations/` |
+| Map | Leaflet showing one painted image (no map tiles); place search by [Open-Meteo](https://open-meteo.com/) (free for non-commercial use, credited under the map); country names from [Natural Earth](https://www.naturalearthdata.com/) (public domain) |
 | AI | Claude through the Anthropic SDK, or ChatGPT, Gemini and OpenRouter through one ChatGPT-style connector; every reply is checked against the same Zod itinerary schema |
 | Access | Cloudflare Access in front of every URL; the Worker verifies Access's signed token (with `jose`) to recognise the owner |
-| Tests | Vitest, for validation, ages, cost totals, trip countdowns, savings amounts, dream places, the owner check, the AI connectors and the plan route |
+| Tests | Vitest, for validation, ages, cost totals, trip countdowns, savings amounts, dream places, the owner check, the AI connectors, the plan route, the place search and building the map's tacks |
 
 Design notes and build plans live in [`docs/superpowers/`](docs/superpowers/).
 
@@ -38,6 +40,7 @@ Accessibility is a requirement, not polish:
 - doodles are hidden from screen readers; handwriting is used only for headings
 - the paper-plane and savings-jar animations stop when "reduce motion" is turned on
 - the savings jar and the dream paintings are decoration; the words beside them say the same thing
+- every map tack is a named button that opens its note by keyboard (Escape closes it and returns focus); *Places we've been* lists everything the map shows, and the country names are hidden from screen readers
 - every text and background colour pair is measured against WCAG AA
 
 ## Running it locally
@@ -83,6 +86,7 @@ You need Node.js (built with version 24) and a Claude API key from the [Claude C
 | `npm run preview` | Builds the page and serves it through Wrangler, the way Cloudflare will |
 | `npm run deploy` | Builds and deploys to Cloudflare |
 | `node scripts/make-dream-images.mjs <folder>` | Shrinks the eight dream paintings (`<picture>.png`) into small WebP files in `src/client/assets/dreams/`. Only needed when a painting changes. |
+| `node scripts/make-countries.mjs <file>` | Turns Natural Earth's `ne_50m_admin_0_countries.geojson` into `src/shared/countries.json`, the country names on the map. Only needed to update them. |
 
 Before deploying a new migration, apply it to the live database first:
 
