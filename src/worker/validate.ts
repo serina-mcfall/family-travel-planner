@@ -5,7 +5,9 @@ import {
   type AiChoice,
   type BudgetLevel,
   type DreamInput,
+  type PlaceMatch,
   type Profile,
+  type TackInput,
   type TripRequest,
   type TripSavings,
   type ValidationResult,
@@ -305,4 +307,95 @@ export function validateAiChoice(input: unknown): ValidationResult<AiChoice> {
 
   if (Object.keys(errors).length > 0 || !provider || !keyOk) return { ok: false, errors }
   return { ok: true, value: { provider, model, apiKey: apiKey as string } }
+}
+
+// ---------- Our map ----------
+
+const MAX_SEARCH = 80
+const MAX_LABEL = 120
+const MAX_WHO = 20
+const PLACE_MESSAGE = 'Please choose a place from the list.'
+const MONTH_MESSAGE = 'Please choose a month and year that have happened.'
+const WHO_MESSAGE = 'Please choose people from your Family list.'
+
+// What someone typed into "Where did you go?".
+export function validateSearch(q: unknown): ValidationResult<string> {
+  const text = typeof q === 'string' ? q.trim() : ''
+  if (text.length < 2 || text.length > MAX_SEARCH) {
+    return { ok: false, errors: { q: 'Please type at least two letters of the place.' } }
+  }
+  return { ok: true, value: text }
+}
+
+// A place picked from the search list. Returns a clean copy, or null.
+function checkPlace(input: unknown): PlaceMatch | null {
+  if (!isRecord(input)) return null
+  const { lat, lon, country, countryCode } = input
+  const label = typeof input.label === 'string' ? input.label.trim() : ''
+  const inRange = (n: unknown, limit: number) =>
+    typeof n === 'number' && Number.isFinite(n) && n >= -limit && n <= limit
+  if (
+    label.length < 1 ||
+    label.length > MAX_LABEL ||
+    !inRange(lat, 90) ||
+    !inRange(lon, 180) ||
+    typeof country !== 'string' ||
+    country.length > MAX_LABEL ||
+    typeof countryCode !== 'string' ||
+    !/^([A-Z]{2})?$/.test(countryCode)
+  ) {
+    return null
+  }
+  return { label, lat: lat as number, lon: lon as number, country, countryCode }
+}
+
+// A tack added or edited by hand. Every problem is reported at once.
+export function validateTack(input: unknown, today: string): ValidationResult<TackInput> {
+  if (!isRecord(input)) return { ok: false, errors: { form: 'The tack was missing.' } }
+  const errors: Record<string, string> = {}
+
+  const place = checkPlace(input.place)
+  if (!place) errors.place = PLACE_MESSAGE
+
+  // Missing means "we don't remember when". A real month from 1900 to this month.
+  const month = input.wentMonth ?? null
+  const monthOk =
+    month === null ||
+    (typeof month === 'string' &&
+      /^\d{4}-\d{2}$/.test(month) &&
+      parseDate(`${month}-01`) !== null &&
+      month >= '1900-01' &&
+      month <= today.slice(0, 7))
+  if (!monthOk) errors.wentMonth = MONTH_MESSAGE
+
+  const ids: unknown = input.whoIds === undefined ? [] : input.whoIds
+  const idsOk =
+    Array.isArray(ids) &&
+    ids.length <= MAX_WHO &&
+    ids.every((id) => typeof id === 'string' && id.length >= 1 && id.length <= MAX_ID)
+  if (!idsOk) errors.whoIds = WHO_MESSAGE
+
+  if (Object.keys(errors).length > 0 || !place) return { ok: false, errors }
+  // A Set keeps the first of each id, in order.
+  return {
+    ok: true,
+    value: { place, wentMonth: month as string | null, whoIds: [...new Set(ids as string[])] },
+  }
+}
+
+// "Wrong spot?": the name as typed on a trip or dream, and the place it really is.
+export function validatePlaceFix(
+  input: unknown,
+): ValidationResult<{ name: string; place: PlaceMatch }> {
+  if (!isRecord(input)) return { ok: false, errors: { form: 'The place was missing.' } }
+  const errors: Record<string, string> = {}
+
+  const name = typeof input.name === 'string' ? input.name.trim() : ''
+  if (name.length < 1 || name.length > MAX_PLACE) errors.name = 'Please give the place name to fix.'
+
+  const place = checkPlace(input.place)
+  if (!place) errors.place = PLACE_MESSAGE
+
+  if (Object.keys(errors).length > 0 || !place) return { ok: false, errors }
+  return { ok: true, value: { name, place } }
 }

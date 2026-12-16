@@ -2,9 +2,12 @@ import { describe, it, expect } from 'vitest'
 import {
   validateAiChoice,
   validateDream,
+  validatePlaceFix,
   validateProfiles,
   validateSavedTrip,
   validateSavings,
+  validateSearch,
+  validateTack,
   validateTripRequest,
   validateWentOn,
 } from './validate'
@@ -431,5 +434,75 @@ describe('validateAiChoice', () => {
   it('never repeats the key in an error', () => {
     const result = validateAiChoice({ provider: 'nope', model: '', apiKey: `${KEY} oops` })
     expect(JSON.stringify(result)).not.toContain(KEY)
+  })
+})
+
+// ---------- Our map ----------
+
+const place = { label: 'Banff, Alberta, Canada', lat: 51.18, lon: -115.57, country: 'Canada', countryCode: 'CA' }
+const TODAY = '2026-12-17'
+
+describe('validateSearch', () => {
+  it('trims and accepts 2 to 80 characters', () => {
+    expect(validateSearch('  Banff ')).toEqual({ ok: true, value: 'Banff' })
+    expect(validateSearch('ab').ok).toBe(true)
+    expect(validateSearch('a'.repeat(80)).ok).toBe(true)
+  })
+  it('rejects anything shorter, longer or not text', () => {
+    for (const q of ['a', ' ', 'a'.repeat(81), undefined, 7]) {
+      expect(validateSearch(q)).toEqual({ ok: false, errors: { q: 'Please type at least two letters of the place.' } })
+    }
+  })
+})
+
+describe('validateTack', () => {
+  const good = { place, wentMonth: '2019-07', whoIds: ['p_a', 'p_b'] }
+  it('accepts a full tack', () => {
+    expect(validateTack(good, TODAY)).toEqual({ ok: true, value: good })
+  })
+  it('treats a missing month and people as none', () => {
+    expect(validateTack({ place }, TODAY)).toEqual({ ok: true, value: { place, wentMonth: null, whoIds: [] } })
+  })
+  it('removes duplicate people', () => {
+    const r = validateTack({ ...good, whoIds: ['p_a', 'p_a'] }, TODAY)
+    expect(r.ok && r.value.whoIds).toEqual(['p_a'])
+  })
+  it('needs a place from the list', () => {
+    const bad = [undefined, {}, { ...place, label: '' }, { ...place, label: 'x'.repeat(121) },
+      { ...place, lat: 91 }, { ...place, lat: -91 }, { ...place, lon: 181 }, { ...place, lat: '51' },
+      { ...place, countryCode: 'CAN' }]
+    for (const p of bad) {
+      expect(validateTack({ ...good, place: p }, TODAY)).toEqual({ ok: false, errors: { place: 'Please choose a place from the list.' } })
+    }
+  })
+  it('allows an empty country code and the edges of the map', () => {
+    expect(validateTack({ ...good, place: { ...place, countryCode: '' } }, TODAY).ok).toBe(true)
+    expect(validateTack({ ...good, place: { ...place, lat: -90, lon: 180 } }, TODAY).ok).toBe(true)
+  })
+  it('needs a real month that has happened', () => {
+    expect(validateTack({ ...good, wentMonth: '2026-12' }, TODAY).ok).toBe(true)
+    expect(validateTack({ ...good, wentMonth: '1900-01' }, TODAY).ok).toBe(true)
+    for (const m of ['2027-01', '1899-12', '2019-13', '2019-7', 'July 2019', 201907]) {
+      expect(validateTack({ ...good, wentMonth: m }, TODAY)).toEqual({ ok: false, errors: { wentMonth: 'Please choose a month and year that have happened.' } })
+    }
+  })
+  it('rejects people that are not a short list of ids', () => {
+    for (const whoIds of ['p_a', [7], [''], ['x'.repeat(41)], Array.from({ length: 21 }, (_, i) => `p_${i}`)]) {
+      expect(validateTack({ ...good, whoIds }, TODAY)).toEqual({ ok: false, errors: { whoIds: 'Please choose people from your Family list.' } })
+    }
+  })
+  it('rejects a body that is not an object', () => {
+    expect(validateTack(null, TODAY)).toEqual({ ok: false, errors: { form: 'The tack was missing.' } })
+  })
+})
+
+describe('validatePlaceFix', () => {
+  it('accepts a name and a place', () => {
+    expect(validatePlaceFix({ name: ' Wellington ', place })).toEqual({ ok: true, value: { name: 'Wellington', place } })
+  })
+  it('needs a name of 1 to 80 characters and a place', () => {
+    expect(validatePlaceFix({ name: '', place })).toEqual({ ok: false, errors: { name: 'Please give the place name to fix.' } })
+    expect(validatePlaceFix({ name: 'x'.repeat(81), place }).ok).toBe(false)
+    expect(validatePlaceFix({ name: 'Wellington', place: {} })).toEqual({ ok: false, errors: { place: 'Please choose a place from the list.' } })
   })
 })
