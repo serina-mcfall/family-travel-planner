@@ -3,11 +3,15 @@ import type {
   AiChoice,
   Dream,
   DreamInput,
+  MapTack,
+  PlaceMatch,
   Profile,
   SavedTrip,
   TripRequest,
   TripSavings,
+  TackInput,
   TripSummary,
+  UnplacedName,
 } from '../shared/types'
 
 // `import type` disappears when built, so Zod never ends up in the browser.
@@ -225,5 +229,76 @@ export async function getMe(): Promise<{ canUseFamilyKey: boolean }> {
     return { canUseFamilyKey: body.canUseFamilyKey === true }
   } catch {
     return { canUseFamilyKey: false }
+  }
+}
+
+// ---------- Our map ----------
+
+const SEARCH_FAILED = "Couldn't search for places right now. Please try again."
+const TACK_FAILED = "Couldn't save the tack. Please try again."
+
+// Throws on failure, so the screen can show "Couldn't load your map".
+export async function getMap(): Promise<{ tacks: MapTack[]; unplaced: UnplacedName[] }> {
+  const response = await fetch('/api/map')
+  if (!response.ok) throw new Error(`Loading the map failed (${response.status})`)
+  return response.json()
+}
+
+// Never throws: up to five places, or a message to show beside the box.
+export async function searchPlaces(
+  q: string,
+): Promise<{ ok: true; places: PlaceMatch[] } | { ok: false; message: string }> {
+  try {
+    const response = await fetch(`/api/places/search?q=${encodeURIComponent(q)}`)
+    const body = await response.json().catch(() => ({}))
+    if (response.ok && body.places) return { ok: true, places: body.places }
+    return { ok: false, message: body.errors?.q ?? SEARCH_FAILED }
+  } catch {
+    return { ok: false, message: SEARCH_FAILED }
+  }
+}
+
+// Adds a tack (no id) or edits one (with id). Never throws.
+export async function saveTack(
+  input: TackInput,
+  id?: string,
+): Promise<{ ok: true; tack: MapTack } | { ok: false; errors?: Errors; message?: string }> {
+  try {
+    const response = await fetch(id ? `/api/tacks/${encodeURIComponent(id)}` : '/api/tacks', {
+      method: id ? 'PUT' : 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(input),
+    })
+    const body = await response.json().catch(() => ({}))
+    if (response.ok && body.tack) return { ok: true, tack: body.tack }
+    if (response.status === 400 && body.errors) return { ok: false, errors: body.errors }
+    return { ok: false, message: body.error ?? TACK_FAILED }
+  } catch {
+    return { ok: false, message: TACK_FAILED }
+  }
+}
+
+// true when deleted; false for any failure, so the screen can say so.
+export async function deleteTack(id: string): Promise<boolean> {
+  try {
+    const response = await fetch(`/api/tacks/${encodeURIComponent(id)}`, { method: 'DELETE' })
+    return response.status === 204
+  } catch {
+    return false
+  }
+}
+
+// "Wrong spot?": remembers where a trip or dream name really is.
+// true when saved; false for any failure.
+export async function fixPlace(name: string, place: PlaceMatch): Promise<boolean> {
+  try {
+    const response = await fetch('/api/places', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, place }),
+    })
+    return response.ok
+  } catch {
+    return false
   }
 }

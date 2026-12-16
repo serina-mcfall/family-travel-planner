@@ -1,0 +1,260 @@
+/* Our map. Text colours come from global.css and are measured there:
+   ink 12.9:1 and ink-soft 6.2:1 on note; plum 11.0:1 on note, 10.1:1 on paper. */
+
+.page {
+  padding: 1.5rem;
+}
+
+.notice {
+  max-width: 36rem;
+  padding: 0.9rem 1.1rem;
+  background: var(--note);
+  border: 1px solid var(--note-edge);
+  border-radius: 4px;
+}
+
+/* ---- The map ---- */
+
+/* The painting is twice as wide as it is tall. Behind it, the painting's own
+   sea colour, sampled from it, so any space around the world looks like sea. */
+.map {
+  /* Leaflet sets a small 12px font of its own; use the app's. */
+  font: inherit;
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  min-height: 16rem;
+  max-height: 75vh;
+  background: #e2cbce;
+  border: 1px solid var(--note-edge);
+  border-radius: 4px;
+  box-shadow: 0 3px 8px rgb(58 43 63 / 0.15);
+}
+
+/* Leaflet draws its own outline when the map has focus; use ours instead. */
+.map:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.credit {
+  margin: 0.4rem 0 0;
+  font-size: 0.9rem;
+  color: var(--ink-soft); /* 5.7:1 on paper */
+}
+
+.credit a {
+  color: var(--plum); /* 10.1:1 on paper */
+}
+
+/* A tack: a round head and a short pin, drawn in CSS. Pink for trips and own
+   tacks, gold for dreams come true (the note and the list say which, too).
+   The plum edge measures 7.3:1 on the painting's sea and 8.9:1 on its land;
+   the focus ring 5.0:1 and 6.2:1. */
+.tack {
+  cursor: pointer;
+}
+
+.tack::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 4px;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--plum);
+  border-radius: 50%;
+  box-shadow: inset -3px -3px 0 rgb(58 43 63 / 0.25);
+}
+
+.tack::after {
+  content: '';
+  position: absolute;
+  top: 22px;
+  left: 13px;
+  width: 2px;
+  height: 12px;
+  background: var(--plum);
+}
+
+.pink::before {
+  background: #e8679a;
+}
+
+.gold::before {
+  background: #f2bd3c;
+}
+
+.tack:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 50%;
+}
+
+/* A country name, in plum handwriting on a soft paper label. The label is
+   75% paper, so plum measures 6.0:1 even over the painting's darkest ink
+   (8.7:1 over its average land). */
+/* Leaflet positions the (zero-size) wrapper; the name is centred on it. */
+.countryName {
+  pointer-events: none;
+}
+
+.countryName span {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 0 0.3rem;
+  font-family: var(--font-hand);
+  font-weight: 700;
+  font-size: 0.95rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--plum);
+  background: rgb(255 253 247 / 0.75);
+  border-radius: 3px;
+}
+
+/* ---- A tack's note (Leaflet's popup, dressed as a paper note) ---- */
+.popup :global(.leaflet-popup-content-wrapper) {
+  background: var(--note);
+  border: 1px solid var(--note-edge);
+  border-radius: 4px;
+  box-shadow: 0 3px 8px rgb(58 43 63 / 0.2);
+}
+
+.popup :global(.leaflet-popup-tip) {
+  background: var(--note);
+}
+
+.popup :global(.leaflet-popup-content) {
+  margin: 0.9rem 1rem;
+  font: inherit;
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+/* Leaflet's ×. Bigger to aim at, and plum: 11.0:1 on note.
+   "a" in the selector outranks Leaflet's own grey. */
+.popup a:global(.leaflet-popup-close-button) {
+  width: 2rem;
+  height: 2rem;
+  font-size: 1.4rem;
+  line-height: 2rem;
+  color: var(--plum);
+}
+
+.popup a:global(.leaflet-popup-close-button):hover,
+.popup a:global(.leaflet-popup-close-button):focus {
+  color: var(--plum);
+}
+
+.popup a:global(.leaflet-popup-close-button):focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
+}
+
+.note p {
+  margin: 0 0 0.3rem;
+}
+
+.noteHeading {
+  margin: 0 1.5rem 0.3rem 0; /* room for the × */
+  font-family: var(--font-hand);
+  font-weight: 700;
+  font-size: 1.7rem;
+  line-height: 1.1;
+  color: var(--plum); /* 11.0:1 on note */
+}
+
+.label {
+  font-size: 0.9rem;
+  color: var(--ink-soft); /* 6.2:1 on note */
+}
+
+.detail {
+  margin: 0;
+}
+
+/* .note .link outranks Leaflet's blue link colour inside the map. */
+.note .link,
+.place .link {
+  display: inline-block;
+  margin-top: 0.3rem;
+  font-weight: 600;
+  color: var(--plum); /* 11.0:1 on note */
+}
+
+/* ---- Places we've been ---- */
+.places {
+  margin-top: 2.5rem;
+}
+
+.placesHeading {
+  margin: 0 0 1rem;
+  font-family: var(--font-hand);
+  font-weight: 700;
+  font-size: 2rem;
+  color: var(--plum); /* 10.1:1 on paper */
+}
+
+.unplaced {
+  max-width: 36rem;
+  margin: 0 0 1.5rem;
+  padding: 0.8rem 1.1rem 0.8rem 2rem;
+  background: var(--hl-yellow); /* ink 10.4:1 */
+  border-radius: 4px;
+}
+
+.country + .country {
+  margin-top: 1.5rem;
+}
+
+.countryHeading {
+  margin: 0 0 0.6rem;
+  font-size: 1.15rem;
+  color: var(--ink);
+}
+
+.placeList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.place {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+  padding: 0.8rem 1rem 1rem;
+  background: var(--note);
+  border: 1px solid var(--note-edge);
+  border-radius: 4px;
+}
+
+.place p {
+  margin: 0;
+}
+
+.placeName {
+  font-family: var(--font-hand);
+  font-weight: 700;
+  font-size: 1.6rem;
+  line-height: 1.1;
+  color: var(--plum); /* 11.0:1 on note */
+}
+
+.place button {
+  margin-top: 0.5rem;
+  padding: 0.35rem 0.7rem;
+  font-size: 0.9rem;
+}
+
+/* Printing: the list says everything; the map doesn't print well. */
+@media print {
+  .map,
+  .credit {
+    display: none;
+  }
+}

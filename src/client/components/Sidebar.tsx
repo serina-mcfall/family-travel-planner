@@ -26,6 +26,9 @@ export function Sidebar({ current }: { current: Screen }) {
           <li>
             <Signpost href="#dreams" label="Dream places" current={current === 'dreams'} />
           </li>
+          <li>
+            <Signpost href="#map" label="Our map" current={current === 'map'} />
+          </li>
         </ul>
       </nav>
 

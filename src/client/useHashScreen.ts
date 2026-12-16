@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react'
 
-export type Screen = 'plan' | 'family' | 'trips' | 'dreams'
+export type Screen = 'plan' | 'family' | 'trips' | 'dreams' | 'map'
 
 export interface Route {
   screen: Screen
   tripId: string | null // set only for "#trips/<id>"
 }
 
-// Reads the address bar: "#family", "#trips", "#trips/t_9c2e41ab", "#dreams".
+// Reads the address bar: "#family", "#trips", "#trips/t_9c2e41ab", "#dreams", "#map".
 // Returns null for anything that isn't one of ours (like "#main").
 function parseHash(hash: string): Route | null {
   const path = hash.replace(/^#/, '')
@@ -15,6 +15,7 @@ function parseHash(hash: string): Route | null {
   if (path === 'family') return { screen: 'family', tripId: null }
   if (path === 'trips') return { screen: 'trips', tripId: null }
   if (path === 'dreams') return { screen: 'dreams', tripId: null }
+  if (path === 'map') return { screen: 'map', tripId: null }
   const match = /^trips\/([A-Za-z0-9_-]+)$/.exec(path)
   if (match) return { screen: 'trips', tripId: match[1] }
   return null

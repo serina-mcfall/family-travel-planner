@@ -4,6 +4,7 @@ import type { Screen } from './useHashScreen'
 import { getProfiles } from './api'
 import { DreamsPage } from './components/dreams/DreamsPage'
 import { FamilyPage } from './components/family/FamilyPage'
+import { MapPage } from './components/map/MapPage'
 import { PlanPage } from './components/plan/PlanPage'
 import type { PlanDraft } from './components/plan/TripForm'
 import { LiveRegion } from './components/LiveRegion'
@@ -18,6 +19,7 @@ const SCREEN_TITLES: Record<Screen, string> = {
   family: 'Family',
   trips: 'Saved trips',
   dreams: 'Dream places',
+  map: 'Our map',
 }
 
 export function App() {
@@ -120,6 +122,9 @@ export function App() {
             announce={announce}
             onPlan={planFromDream}
           />
+        </div>
+        <div hidden={screen !== 'map'}>
+          <MapPage active={screen === 'map'} announce={announce} />
         </div>
       </main>
 
