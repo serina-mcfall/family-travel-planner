@@ -105,3 +105,43 @@ export interface AiChoice {
   model: string
   apiKey: string
 }
+
+// ---------- Our map ----------
+
+// One place found by the place search, ready to pin on the map.
+export interface PlaceMatch {
+  label: string // 'Banff, Alberta, Canada'
+  lat: number
+  lon: number
+  country: string
+  countryCode: string // ISO 3166-1 alpha-2, e.g. 'CA'; '' if unknown
+}
+
+// What someone fills in to add or edit their own tack.
+export interface TackInput {
+  place: PlaceMatch
+  wentMonth: string | null // 'YYYY-MM'
+  whoIds: string[]
+}
+
+// One tack on the map: from a past trip, a dream come true, or added by hand.
+export interface MapTack {
+  kind: 'trip' | 'dream' | 'own'
+  id: string // the trip, dream or tack id
+  name: string // the name as entered (trip destination, dream place, tack label)
+  label: string // the matched place's label
+  lat: number
+  lon: number
+  country: string
+  countryCode: string
+  wentMonth: string | null
+  names: string[] // who went, as names
+  whoIds: string[] // own tacks only, for editing; [] otherwise
+}
+
+// A trip or dream whose place hasn't been found on the map yet.
+export interface UnplacedName {
+  kind: 'trip' | 'dream'
+  id: string
+  name: string
+}
