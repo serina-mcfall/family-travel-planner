@@ -124,7 +124,7 @@ export function App() {
           />
         </div>
         <div hidden={screen !== 'map'}>
-          <MapPage active={screen === 'map'} announce={announce} />
+          <MapPage active={screen === 'map'} profiles={profiles} announce={announce} />
         </div>
       </main>
 

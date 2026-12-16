@@ -17,8 +17,9 @@
 
 /* The painting is twice as wide as it is tall. Behind it, the painting's own
    sea colour, sampled from it, so any space around the world looks like sea. */
-.map {
-  /* Leaflet sets a small 12px font of its own; use the app's. */
+/* :global(.leaflet-container) makes these outrank Leaflet's own grey and small
+   12px font, whichever stylesheet loads first. */
+.map:global(.leaflet-container) {
   font: inherit;
   width: 100%;
   aspect-ratio: 2 / 1;
@@ -245,9 +246,83 @@
   color: var(--plum); /* 11.0:1 on note */
 }
 
-.place button {
+/* ---- Add a tack / Edit / Choose the place ---- */
+.searchRow {
+  display: flex;
+  gap: 0.5rem;
+  max-width: 30rem;
+}
+
+.searchRow button {
+  flex: none;
+}
+
+/* Empty until a search; then "Found 3 places" or "No places found…". */
+.searchStatus {
+  margin: 0.35rem 0 0;
+  color: var(--ink-soft); /* 6.2:1 on note */
+}
+
+.searchStatus:empty {
+  display: none;
+}
+
+.matches {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.when {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.when label {
+  font-weight: 400;
+}
+
+/* Matches the text boxes in global.css: field-border 4.1:1 on note. */
+.when select {
+  padding: 0.55rem 0.7rem;
+  font: inherit;
+  color: var(--ink);
+  background: var(--note);
+  border: 1px solid var(--field-border);
+  border-radius: 6px;
+}
+
+.when select[aria-invalid='true'] {
+  border: 2px solid var(--error);
+}
+
+.year {
+  width: 6rem;
+}
+
+/* ---- Edit / Delete / Wrong spot? on a note or list entry ---- */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
   margin-top: 0.5rem;
+}
+
+.actions button {
   padding: 0.35rem 0.7rem;
+  font-size: 0.9rem;
+}
+
+.problem {
+  margin: 0.35rem 0 0;
+  font-weight: 600;
+  color: var(--error); /* 7.2:1 on note */
+}
+
+.unplaced button {
+  margin-left: 0.4rem;
+  padding: 0.2rem 0.6rem;
   font-size: 0.9rem;
 }
 
